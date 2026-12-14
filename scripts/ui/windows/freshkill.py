@@ -265,7 +265,10 @@ class FreshkillManagementWindow(GameWindow):
         predicted_catch = round(
             game.clan.freshkill_pile.get_moonskip_catch_amount(disable_random=True)
         )
-        expiring_amount = int(game.clan.freshkill_pile.pile["expires_in_1"])
+        if game.clan.your_cat.status.is_outsider:
+            expiring_amount = int(game.clan.freshkill_pile.pile.get('mc_outside_group')["expires_in_1"])
+        else:
+            expiring_amount = int(game.clan.freshkill_pile.pile.get('player_clan')["expires_in_1"])
 
         scale_rect = ui_scale(pygame.Rect((0, 0), (530, -1)))
         scale_rect.bottomleft = ui_scale_offset((0, -110))
