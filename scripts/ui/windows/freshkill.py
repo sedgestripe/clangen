@@ -228,7 +228,7 @@ class FreshkillManagementWindow(GameWindow):
             if nutrient.percentage <= 90
         ]
         self.low_nutrition_cats = [
-            c for c in self.low_nutrition_cats if c.status.alive_in_player_clan
+            c for c in self.low_nutrition_cats if c.status.alive_in_your_cat_group
         ]
 
         if "cat_list" in self.feed_view_elements:

@@ -27,6 +27,7 @@ from scripts.events_module.patrol.enums import PatrolChoice
 from scripts.events_module.patrol.generate_patrol_list import (
     get_patrol_list,
     get_lifegen_patrol_list,
+    get_outsider_group_patrol_list,
     will_allow_outsider_patrols,
 )
 from scripts.events_module.patrol.lifegen_outcome import execute_lifegen_outcome
@@ -346,6 +347,17 @@ class Patrol:
             )
             return
 
+        # LG: your cat's rogue group only hunts and trains, they don't have borders or herbs to gather
+        your_cat = game.clan.your_cat
+        if not your_cat.dead and your_cat.status.group_ID == CatGroup.ROGUE_GROUP_ID:
+            if patrol_type not in ("hunting", "training"):
+                patrol_type = random.choice(["hunting", "training"])
+            patrol_list = get_outsider_group_patrol_list(patrol_type)
+            if not patrol_list:
+                raise RuntimeError("Your cat's group doesn't have any patrols yet.")
+            self.patrol_event = self._filter_and_set_patrol(patrol_list, patrol_type)
+            return
+
         # this is needed for Classic specifically
         # Classic doesn't let you pick patrol type, so instead we specify herb_gathering if meddies are present
         patrol_type = (
@@ -507,7 +519,7 @@ class Patrol:
                 normal_patrols.copy(), find_romance=False
             )
             if not chosen_patrol:
-                raise Exception(
+                raise RuntimeError(
                     "ERROR: No patrols could be found, even after resetting the used patrol list."
                 )
 

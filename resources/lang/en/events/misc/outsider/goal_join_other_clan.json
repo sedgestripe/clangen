@@ -1,0 +1,13 @@
+[
+    {
+        "event_id": "outsider_misc_goal_otherclan1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c lingered near another Clan's border, trying to work up the courage to ask to join."
+    }
+]

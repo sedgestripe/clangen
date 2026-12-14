@@ -775,7 +775,7 @@ def relationship_text_adjust(mate_string: str, cat_from, cat_to) -> str:
             str(cat_from.fetch_cat(mate_id).name)
             for mate_id in cat_from.mate
             if cat_from.fetch_cat(mate_id) is not None
-            and cat_from.fetch_cat(mate_id).status.alive_in_player_clan
+            and cat_from.fetch_cat(mate_id).status.lives_with(cat_from.status)
         ]
         mate_string = mate_string.replace("[m_c_mates]", adjust_list_text(mate_names))
 
@@ -784,7 +784,7 @@ def relationship_text_adjust(mate_string: str, cat_from, cat_to) -> str:
             str(cat_to.fetch_cat(mate_id).name)
             for mate_id in cat_to.mate
             if cat_to.fetch_cat(mate_id) is not None
-            and cat_to.fetch_cat(mate_id).status.alive_in_player_clan
+            and cat_to.fetch_cat(mate_id).status.lives_with(cat_to.status)
         ]
         mate_string = mate_string.replace("[r_c_mates]", adjust_list_text(mate_names))
 

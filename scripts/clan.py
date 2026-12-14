@@ -33,6 +33,7 @@ from scripts.cat.save_load import (
 )
 from scripts.cat_relations.cat_handle_funcs import init_all_relationships
 from scripts.clan_package.clan_names import get_possible_clan_names
+from scripts.clan_package.outside_groups import OutsideGroup, OUTSIDE_GROUP_IDS
 from scripts.clan_package.settings import (
     save_clan_settings,
     load_clan_settings,
@@ -123,6 +124,9 @@ class Clan:
         :param save_id: The save file name for the Clan, this should not be used for player-facing text beyond the save file screen
         :param display_name: The display name for the Clan, this is what should appear while the playing the game.
         """
+        # LG: records for the rogue group, loner group and household
+        self.outside_groups = {ID: OutsideGroup(ID) for ID in OUTSIDE_GROUP_IDS}
+
         if save_id == "":
             return
 
@@ -173,6 +177,8 @@ class Clan:
         self.followingsc = followingsc
 
         self.your_cat = your_cat
+        # what your cat has set their mind on while they live outside the Clan, one of YOUR_CAT_GOALS
+        self.your_cat_goal: Optional[str] = None
         self.murdered = {}
         self.exile_return = False
         self.affair = False
@@ -268,6 +274,31 @@ class Clan:
             get_config("death_related.min_leader_lives"),
             get_config("death_related.max_leader_lives"),
         )
+
+    # LG: the outsider group backgrounds are kept in their group records
+    @property
+    def rogue_group_bg(self):
+        return self.outside_groups[CatGroup.ROGUE_GROUP_ID].bg
+
+    @rogue_group_bg.setter
+    def rogue_group_bg(self, value):
+        self.outside_groups[CatGroup.ROGUE_GROUP_ID].bg = value or "camp1"
+
+    @property
+    def loner_group_bg(self):
+        return self.outside_groups[CatGroup.LONER_GROUP_ID].bg
+
+    @loner_group_bg.setter
+    def loner_group_bg(self, value):
+        self.outside_groups[CatGroup.LONER_GROUP_ID].bg = value or "camp1"
+
+    @property
+    def household_bg(self):
+        return self.outside_groups[CatGroup.HOUSEHOLD_ID].bg
+
+    @household_bg.setter
+    def household_bg(self, value):
+        self.outside_groups[CatGroup.HOUSEHOLD_ID].bg = value or "camp1"
 
     # The clan couldn't save itself in time due to issues arising, for example, from this function: "if deputy is not
     # None: self.deputy.status_change('deputy') -> game.clan.remove_med_cat(self)"
@@ -842,14 +873,15 @@ class Clan:
             return
         group_ID = game.clan.your_cat.status.group_ID
 
+        # loners live alone, it's just your cat and their family
         info_dict = {
             CatGroup.ROGUE_GROUP_ID: {
-                "range": [0, 5],
+                "range": [2, 4],
                 "social": CatSocial.ROGUE,
                 "rank": CatRank.ROGUE,
             },
             CatGroup.LONER_GROUP_ID: {
-                "range": [0, 5],
+                "range": [0, 0],
                 "social": CatSocial.LONER,
                 "rank": CatRank.LONER,
             },
@@ -863,9 +895,7 @@ class Clan:
         if group_ID not in info_dict:
             return
 
-        for i in range(
-            info_dict[group_ID]["range"][0], info_dict[group_ID]["range"][1]
-        ):
+        for i in range(randint(*info_dict[group_ID]["range"])):
             new_cat = create_new_cat(
                 Cat,
                 rank=info_dict[group_ID]["rank"],
@@ -878,6 +908,14 @@ class Clan:
             new_cat.status.add_to_group(group_ID)
             # print("Adding", new_cat.name, "to your group!", new_cat.status.group, game.clan.your_cat.status.group)
             # print(new_cat.ID)
+
+        # your cat is born into the group, so a rogue group is led by its oldest member for now idk we can change this
+        group = self.outside_groups[group_ID]
+        others = [c for c in group.members if c != game.clan.your_cat]
+        leader = None
+        if group_ID == CatGroup.ROGUE_GROUP_ID and others:
+            leader = max(others, key=lambda c: c.moons)
+        group.start(leader=leader)
 
     @staticmethod
     def _adjust_settings():
@@ -1014,9 +1052,10 @@ class Clan:
             "clanage": self.age,
             "biome": self.biome,
             "camp_bg": self.camp_bg,
-            "rogue_group_bg": self.rogue_group_bg,
-            "loner_group_bg": self.loner_group_bg,
-            "household_bg": self.household_bg,
+            # LG: the rogue group, loner group and household's records, including their backgrounds
+            "outside_groups": {
+                ID: group.save_info() for ID, group in self.outside_groups.items()
+            },
             "no_group_bg": self.no_group_bg,
             "clan_symbol": self.chosen_symbol,
             "gamemode": self.game_mode,
@@ -1040,6 +1079,7 @@ class Clan:
             "source_build": get_version_info().is_source_build,
             "murdered": self.murdered,
             "exile_return": self.exile_return,
+            "your_cat_goal": self.your_cat_goal,
             "affair": self.affair,
             "custom_pronouns": self.custom_pronouns,
             "clan_age": self.clan_age,
@@ -1254,18 +1294,10 @@ class Clan:
             medicine_cat=med_cat,
             biome=clan_data["biome"],
             camp_bg=clan_data["camp_bg"],
-            rogue_group_bg=clan_data["rogue_group_bg"]
-            if "rogue_group_bg" in clan_data
-            else "camp1",
-            loner_group_bg=clan_data["loner_group_bg"]
-            if "loner_group_bg" in clan_data
-            else "camp1",
-            household_bg=clan_data["household_bg"]
-            if "household_bg" in clan_data
-            else "camp1",
-            no_group_bg=clan_data["no_group_bg"]
-            if "no_group_bg" in clan_data
-            else "camp1",
+            rogue_group_bg=clan_data.get("rogue_group_bg") or "camp1",
+            loner_group_bg=clan_data.get("loner_group_bg") or "camp1",
+            household_bg=clan_data.get("household_bg") or "camp1",
+            no_group_bg=clan_data.get("no_group_bg") or "camp1",
             game_mode=clan_data["gamemode"],
             cruel_cards=[
                 c
@@ -1281,6 +1313,9 @@ class Clan:
             game.clan.followingsc = clan_data["following_starclan"]
         else:
             game.clan.followingsc = True
+
+        for ID, info in clan_data.get("outside_groups", {}).items():
+            game.clan.outside_groups[ID] = OutsideGroup.from_dict(ID, info)
         # ---
 
         # LG: loading used IDs used to be here, but its moved below other_clans loading now
@@ -1514,6 +1549,7 @@ class Clan:
 
         if "exile_return" in clan_data:
             game.clan.exile_return = clan_data["exile_return"]
+        game.clan.your_cat_goal = clan_data.get("your_cat_goal")
 
         if "achievements" in clan_data:
             achievement_list = []

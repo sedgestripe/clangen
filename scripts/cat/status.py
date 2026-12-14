@@ -3,7 +3,14 @@ from itertools import groupby
 from random import choice, choices
 from typing import Optional
 
-from scripts.cat.enums import CatRank, CatSocial, CatStanding, CatAge, CatGroup
+from scripts.cat.enums import (
+    CatRank,
+    CatSocial,
+    CatStanding,
+    CatAge,
+    CatGroup,
+    OUTSIDER_GROUP_IDS,
+)
 from scripts.game_structure import game
 from scripts.game_structure import constants
 
@@ -326,6 +333,12 @@ class Status:
         return self.group == CatGroup.PLAYER_CLAN
 
     # LG
+    def is_your_cat(self) -> bool:
+        """
+
+        """
+        return bool(game.clan and game.clan.your_cat and game.clan.your_cat.status is self)
+
     @property
     def alive_in_your_cat_group(self) -> bool:
         """
@@ -339,7 +352,25 @@ class Status:
             return self.alive_in_player_clan
         # this fails tests bc it checks this before Clan exists
         # so... nonecheck failsafe
-        return self.group == game.clan.your_cat.status.group
+        your_status = game.clan.your_cat.status
+        if not your_status.group_ID:
+            return self is your_status
+        return self.group_ID == your_status.group_ID
+
+    @property
+    def is_simulated(self) -> bool:
+        """
+        LG: Returns True if the cat gets the full moon simulation
+        """
+        return self.alive_in_player_clan or self.alive_in_your_cat_group
+
+    def lives_with(self, other: "Status") -> bool:
+        """
+        LG: Returns True if both cats are simulated (issimulated) and living in the same group
+        """
+        return (
+            self.is_simulated and other.is_simulated and self.group_ID == other.group_ID
+        )
 
     @property
     def is_outsider(self) -> bool:
@@ -486,6 +517,14 @@ class Status:
         if standing_with_past_group:
             self.change_standing(standing_with_past_group, forced_old_group_ID)
 
+        # LG: your cat always lives in a group, otherwise every stray outside the Clan would count as their group
+        if (
+            not new_group_ID
+            and self.is_your_cat()
+            and not new_rank.is_any_clancat_rank()
+        ):
+            new_group_ID = OUTSIDER_GROUP_IDS.get(CatSocial(new_rank))
+
         self.group_history.append(
             {"group": new_group_ID, "rank": new_rank, "moons_as": 0}
         )
@@ -572,11 +611,14 @@ class Status:
             new_rank=CatRank.LONER, standing_with_past_group=CatStanding.EXILED
         )
 
-    def leave_group(self, new_social_status: CatSocial, cat_age=None):
+    def leave_group(
+        self, new_social_status: CatSocial, cat_age=None, new_group_ID: str = None
+    ):
         """
         Removes cat from previous group and sets standing with that group to Known.
         :param new_social_status: Indicates what social category the cat now belongs to (i.e. they've been taken by
         Twolegs and are now a kittypet)
+        :param new_group_ID: LG: the outsider group the cat is going to, if they're going to one
         """
         # LG edit
         # required because CG assumes youre only becoming an outside when you leave a group
@@ -586,7 +628,9 @@ class Status:
             rank = self.get_rank_from_age(age=cat_age)
         # ---
 
-        self._modify_group(rank, standing_with_past_group=CatStanding.KNOWN)
+        self._modify_group(
+            rank, standing_with_past_group=CatStanding.KNOWN, new_group_ID=new_group_ID
+        )
 
     def add_to_group(
         self,
@@ -709,14 +753,13 @@ class Status:
         group_ID = self.group_ID if not saved_group else saved_group
         self.group_history.append({"group": group_ID, "rank": new_rank, "moons_as": 0})
 
-    def change_group_nearness(self, group_ID: str):
+    def set_group_nearness(self, group_ID: str, near: bool):
         """
-        Flips the "near" bool of the given group.
+        Sets the "near" bool of the given group.
         """
         for entry in self.standing_history:
             if entry.get("group") == group_ID:
-                if entry["near"]:
-                    entry["near"] = not entry["near"]
+                entry["near"] = near
 
     # RETRIEVE INFO
     def get_standing_with_group(self, group_ID: str) -> Optional[list[CatStanding]]:
@@ -777,6 +820,18 @@ class Status:
         for entry in history:
             group_type = game.used_group_IDs.get(entry["group"])
             if group_type is not None:
+                return entry["group"]
+
+        return None
+
+    # LG
+    def get_last_clan_group_id(self) -> Optional[str]:
+        """
+        LG: Returns the ID of the last Clan this cat was part of
+        """
+        for entry in reversed(self.group_history):
+            group_type = game.used_group_IDs.get(entry["group"])
+            if group_type and group_type.is_any_clan_group():
                 return entry["group"]
 
         return None

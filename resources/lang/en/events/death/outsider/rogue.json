@@ -1,0 +1,58 @@
+[
+    {
+        "event_id": "outsider_death_rogue_fight1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "m_c got into a fight with a rogue from another band over a scrap of territory, and didn't walk away from it.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c was killed in a fight with a rival rogue."
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_death_rogue_dog1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "A Twoleg's dog ran m_c down at the edge of the Twolegplace.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c was killed by a dog."
+            }
+        ]
+    }
+]

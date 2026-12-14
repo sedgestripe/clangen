@@ -17,7 +17,14 @@ from scripts.events_module.condition.handle_existing_conditions import (
 from scripts.events_module.condition.generate_condition_event import (
     generate_condition_event,
 )
-from scripts.cat.microservices.add_to_clan import add_dependents_to_clan, add_to_clan
+from scripts.cat.microservices.add_to_clan import (
+    add_dependents_to_clan,
+    add_to_clan,
+    disband_your_cat_group,
+    join_your_cat_group,
+    move_to_group,
+    move_your_cat_to_group,
+)
 from scripts.cat_relations.cat_handle_funcs import (
     create_relationships_new_cat,
     init_all_relationships,
@@ -50,6 +57,7 @@ from scripts.cat.enums import (
 from scripts.cat.names import Name
 from scripts.cat.save_load import save_cats, add_cat_to_fade_id
 from scripts.clan_package.settings import get_clan_setting, set_clan_setting
+from scripts.clan_package.outside_groups import get_nearby_strays
 from scripts.game_structure.game.settings import game_setting_get
 from scripts.clan_resources.freshkill import FRESHKILL_EVENT_ACTIVE
 from scripts.cat.conditions.coverage_check import (
@@ -226,12 +234,19 @@ def _one_moon_impl():
     if switch_get_value(Switch.change_group):
         new_group_ID = switch_get_value(Switch.change_group)
 
-        game.clan.your_cat.status.add_to_group(new_group_ID, game.clan.your_cat.age)
+        move_your_cat_to_group(new_group_ID)
         change_group_events(new_group_ID)
+        # goals are for life outside the Clan
+        if game.clan.your_cat.status.alive_in_player_clan:
+            game.clan.your_cat_goal = None
         # this runs this skip regardless of auto freshkill setting so
         # the new group will always have food
         # otherwise, switching from a rogue group to a clan would starve them all
-        auto_freshkill()
+        if game.clan.game_mode in ("expanded", "cruel_season"):
+            prey_amount = auto_freshkill()
+            game.clan.freshkill_pile.add_freshkill(
+                prey_amount, apply_outsider_yield=False
+            )
 
         # auto freshkill is set when the player is an outsider
         if not game.clan.your_cat.status.group.is_any_clan_group():
@@ -265,20 +280,34 @@ def _one_moon_impl():
         switch_set_value(Switch.attended_half_moon, False)
 
     if game.clan.game_mode in ("expanded", "cruel_season") and game.clan.freshkill_pile:
+        pile = game.clan.freshkill_pile
+        # LG: while your cat is away, the Clan keeps feeding and hunting for itself
+        if pile.active_pile_key == pile.OUTSIDE_GROUP_KEY:
+            with pile.use_pile(pile.PLAYER_CLAN_KEY):
+                clan_cats = [
+                    c for c in Cat.all_cats.values() if c.status.alive_in_player_clan
+                ]
+                pile.time_skip(clan_cats, [], always_feed=True)
+                pile.add_freshkill(auto_freshkill(), apply_outsider_yield=False)
+
         # feed the cats and update the nutrient status
-        relevant_cats = list(
-            filter(
-                lambda _cat: _cat.status.alive_in_your_cat_group,
-                Cat.all_cats.values(),
+        # LG: Twolegs feed households
+        if game.clan.your_cat.status.group != CatGroup.HOUSEHOLD:
+            relevant_cats = list(
+                filter(
+                    lambda _cat: _cat.status.alive_in_your_cat_group,
+                    Cat.all_cats.values(),
+                )
             )
-        )
-        game.clan.freshkill_pile.time_skip(relevant_cats, game.freshkill_event_list)
+            pile.time_skip(relevant_cats, game.freshkill_event_list)
         # get the moonskip freshkill
         get_moon_freshkill()
 
     # Adding in any potential lead den events that have been saved
     if get_clan_setting("lead_den_interaction"):
         handle_lead_den_event()
+    # LG
+    handle_your_den_events()
 
     # try to cause a condition outbreak
     attempt_outbreak()
@@ -327,13 +356,14 @@ def _one_moon_impl():
 
     other_clan_cats = [c for c in Cat.all_cats_list if c.status.is_other_clancat]
     for cat in Cat.all_cats_list.copy():
-        if (
-            cat.status.alive_in_your_cat_group
-            or cat.status.alive_in_player_clan
-            or cat.status.group.is_afterlife()
-        ):
+        if cat.status.is_simulated or cat.status.group.is_afterlife():
             one_moon_cat(cat)
-        elif not cat.status.group or cat.status.is_other_clancat:
+        # LG: outsider groups the MC isn't part of still need their moon
+        elif (
+            not cat.status.group
+            or cat.status.is_other_clancat
+            or cat.status.group.is_any_outsider_group()
+        ):
             one_moon_outside_cat(cat, other_clan_cats)
 
     # keeping this commented out till disasters are more polished
@@ -460,10 +490,24 @@ def _one_moon_impl():
         # make a notification if the Clan does not have enough prey
         if (
             FRESHKILL_EVENT_ACTIVE
+            and game.clan.your_cat.status.group != CatGroup.HOUSEHOLD
             and not game.clan.freshkill_pile.clan_has_enough_food()
         ):
             event_string = i18n.t("defaults.warn_low_freshkill")
-            game.cur_events_list.insert(0, EventInformation(event_string))
+            # LG: the warning is about whichever pile your cat eats from
+            pile = game.clan.freshkill_pile
+            if pile.active_pile_key == pile.OUTSIDE_GROUP_KEY:
+                event_string = i18n.t("defaults.warn_low_freshkill_outside")
+                low_prey_event = EventInformation(
+                    event_string,
+                    cats_involved=[game.clan.your_cat.ID],
+                    group_ID=game.clan.your_cat.status.group_ID,
+                )
+            else:
+                low_prey_event = EventInformation(
+                    event_string, group_ID=CatGroup.PLAYER_CLAN_ID
+                )
+            game.cur_events_list.insert(0, low_prey_event)
             game.freshkill_event_list.append(event_string)
 
     handle_focus()
@@ -500,7 +544,9 @@ def _one_moon_impl():
 
         if not med_fulfilled:
             string = i18n.t("defaults.warn_low_medcats")
-            game.cur_events_list.insert(0, EventInformation(string, ["health"]))
+            game.cur_events_list.insert(
+                0, EventInformation(string, ["health"], group_ID=CatGroup.PLAYER_CLAN_ID)
+            )
     else:
         has_med = any(
             cat.status.rank.is_any_medicine_rank() and cat.status.alive_in_player_clan
@@ -508,7 +554,9 @@ def _one_moon_impl():
         )
         if not has_med:
             string = i18n.t("defaults.warn_no_medcats")
-            game.cur_events_list.insert(0, EventInformation(string, ["health"]))
+            game.cur_events_list.insert(
+                0, EventInformation(string, ["health"], group_ID=CatGroup.PLAYER_CLAN_ID)
+            )
 
     # Clear the list of cats that died this moon.
     game.just_died.clear()
@@ -533,6 +581,8 @@ def _one_moon_impl():
                 generate_outsider_age_ceremony()
             else:
                 generate_lifegen_events()
+            # LG: working towards whatever your cat has set their mind on
+            handle_your_cat_goal()
         elif game.clan.your_cat.moons == 6:
             generate_app_ceremony()
         elif game.clan.your_cat.status.rank.is_any_apprentice_rank():
@@ -803,7 +853,7 @@ def handle_lead_den_event():
                 outsider_cat.die()
 
             elif info_dict["interaction_type"] == "drive":
-                outsider_cat.status.change_group_nearness(CatGroup.PLAYER_CLAN_ID)
+                outsider_cat.status.set_group_nearness(CatGroup.PLAYER_CLAN_ID, False)
 
             elif info_dict["interaction_type"] in ("invite", "search"):
                 # ADD TO CLAN AND CHECK FOR KITS
@@ -1109,6 +1159,10 @@ def generate_birth_event():
         )
         for kit in kits:
             kit.status = deepcopy(game.clan.your_cat.status)
+            # LG: kits of a parent who died are made in that parent's afterlife, so once they're alive with
+            # your cat they need a living thought and sprite
+            kit.assign_thought()
+            kit.pelt.rebuild_sprite = True
             kit.backstory = game.clan.your_cat.backstory
             if not game.clan.your_cat.status.group.is_any_clan_group():
                 kit.specsuffix_hidden = True
@@ -1402,7 +1456,6 @@ def generate_birth_event():
                     "abandoned1",
                     "abandoned2",
                     "abandoned4",
-                    "loner3",
                     "orphaned1",
                     "orphaned2",
                     "orphaned3",
@@ -1489,7 +1542,7 @@ def generate_birth_event():
             CatGroup.ROGUE_GROUP.value: "rogue_group",
             CatGroup.LONER_GROUP.value: "loner_group",
             CatGroup.HOUSEHOLD.value: "kittypet",
-            None: "none",
+            CatGroup.NONE.value: "none",
         }
 
         possible_birth_events = []
@@ -2313,19 +2366,28 @@ def generate_death_event():
 
 def get_moon_freshkill():
     """Adding auto freshkill for the current moon."""
+    pile = game.clan.freshkill_pile
 
-    prey_amount = game.clan.freshkill_pile.get_moonskip_catch_amount()
+    # LG: your cat's outside group hunts for themselves, households are fed by Twolegs
+    if pile.active_pile_key == pile.OUTSIDE_GROUP_KEY:
+        if game.clan.your_cat.status.group == CatGroup.HOUSEHOLD:
+            return
+        prey_amount = pile.get_outside_catch_amount()
+        game.freshkill_event_list.append(
+            i18n.t("hardcoded.prey_catch_count", count=prey_amount)
+        )
+        pile.add_freshkill(prey_amount, apply_outsider_yield=False)
+        return
+
+    prey_amount = pile.get_moonskip_catch_amount()
     game.freshkill_event_list.append(
         i18n.t("hardcoded.prey_catch_count", count=prey_amount)
     )
     used_auto = False
     if get_clan_setting("freshkill"):
-        if game.clan.your_cat.status.group != CatGroup.HOUSEHOLD:
-            prey_amount = auto_freshkill()
-            used_auto = True
-    game.clan.freshkill_pile.add_freshkill(
-        prey_amount, apply_outsider_yield=not used_auto
-    )
+        prey_amount = auto_freshkill()
+        used_auto = True
+    pile.add_freshkill(prey_amount, apply_outsider_yield=not used_auto)
 
 
 def handle_lost_cats_return(predetermined_cat_IDs: list = None):
@@ -2598,7 +2660,12 @@ def one_moon_cat(cat):
 
     # handle nutrition amount
     # (CARE: the cats have to be fed before this happens - should be handled in "one_moon" function)
-    if game.clan.game_mode in ("expanded", "cruel_season") and game.clan.freshkill_pile:
+    # LG: Twolegs feed households, so they don't track nutrition
+    if (
+        game.clan.game_mode in ("expanded", "cruel_season")
+        and game.clan.freshkill_pile
+        and cat.status.group != CatGroup.HOUSEHOLD
+    ):
         handle_nutrition(cat, game.clan.freshkill_pile.nutrition_info)
 
         if cat.dead:
@@ -2639,13 +2706,14 @@ def one_moon_cat(cat):
         if cat.dead:
             return
 
-    if (
-        cat.status.alive_in_your_cat_group or cat.status.alive_in_player_clan
-    ) and not cat.status.is_outsider:
+    if cat.status.is_simulated and not cat.status.is_outsider:
         if not cat.status.is_shunned():
             handle_apprentice_EX(cat)  # This must be before perform_ceremonies!
         # this HAS TO be before handling permanent conditions so that disabled kits can choose a med cat or mediator position
         check_for_ceremony(cat)
+    # LG: outsiders in your cat's group gain experience like other outsiders do
+    elif cat.status.is_outsider and cat.ID != game.clan.your_cat.ID:
+        handle_outside_EX(cat)
     cat.skills.progress_skill(cat)  # This must be done after ceremonies.
 
     # check for death/reveal/risks/retire caused by permanent conditions
@@ -2661,7 +2729,7 @@ def one_moon_cat(cat):
         return
 
     # relationships have to be handled separately, because of the ceremony name change
-    if cat.status.alive_in_player_clan:
+    if cat.status.is_simulated:
         relation_events.handle_relationships(cat)
 
     # now we make sure ill and injured cats don't get interactions they shouldn't
@@ -3554,8 +3622,137 @@ def change_group_events(new_group_ID):
     """
     LG: Events for when the MC successfully switches groups.
     """
-    event = "You have joined a new group: " + game.used_group_IDs[new_group_ID]
+    event = (
+        f"You have joined {game.clan.your_cat.status.get_group_heading_text()}."
+    )
     game.cur_events_list.append(EventInformation(event, "alert", [game.clan.your_cat.ID]))
+
+
+def handle_your_den_events():
+    """
+    LG: Handles the decision your cat made in their den last moon
+    """
+    your_cat = game.clan.your_cat
+
+    if get_clan_setting("your_den_disband"):
+        set_clan_setting("your_den_disband", False)
+        disband_your_cat_group()
+        game.cur_events_list.insert(
+            0,
+            EventInformation(
+                i18n.t("screens.your_den.event_disband"), ["misc"], [your_cat.ID]
+            ),
+        )
+
+    info_dict = get_clan_setting("your_den_outsider_event")
+    if not info_dict:
+        return
+    set_clan_setting("your_den_outsider_event", {})
+
+    stray = Cat.fetch_cat(info_dict["cat_ID"])
+    action = info_dict["interaction_type"]
+    # the stray might have died or settled down somewhere since, and households can't take in strays
+    if (
+        not stray
+        or stray.dead
+        or stray.status.group
+        or your_cat.dead
+        or (action == "invite" and your_cat.status.group_ID == CatGroup.HOUSEHOLD_ID)
+    ):
+        return
+
+    chance = get_config(f"lifegen.your_den.{action}_chance")
+    if not your_cat.can_work():
+        chance /= 2
+
+    if random.randint(1, 100) > chance:
+        text = f"screens.your_den.event_{action}_fail"
+    elif action == "hunt":
+        text = "screens.your_den.event_hunt_success"
+        stray.history.add_death(
+            death_text=event_text_adjust(
+                Cat, i18n.t("screens.your_den.killed_history"), main_cat=stray
+            )
+        )
+        stray.die()
+    elif action == "drive":
+        text = "screens.your_den.event_drive_success"
+        stray.status.set_group_nearness(CatGroup.PLAYER_CLAN_ID, False)
+    else:
+        # a loner who takes someone in isn't alone anymore, the two of them are rogues now
+        if your_cat.status.group_ID == CatGroup.LONER_GROUP_ID:
+            text = "screens.your_den.event_invite_new_group"
+        else:
+            text = "screens.your_den.event_invite_success"
+        join_your_cat_group(stray)
+
+    game.cur_events_list.insert(
+        0,
+        EventInformation(
+            event_text_adjust(Cat, i18n.t(text), main_cat=your_cat, random_cat=stray),
+            ["misc"],
+            [your_cat.ID, stray.ID],
+        ),
+    )
+
+
+def handle_your_cat_goal():
+    """
+    LG: Works your cat towards whatever they set their mind on while living outside the Clan
+    """
+    your_cat = game.clan.your_cat
+    goal = game.clan.your_cat_goal
+    if not goal or your_cat.dead or your_cat.age.is_baby():
+        return
+
+    chance = get_config(f"lifegen.your_cat_goals.{goal}_chance")
+    if not chance or random.randint(1, 100) > chance:
+        return
+
+    if goal == "find_clan":
+        if your_cat.return_home():
+            game.clan.your_cat_goal = None
+
+    elif goal == "become_rogue":
+        if your_cat.status.group_ID == CatGroup.ROGUE_GROUP_ID:
+            game.clan.your_cat_goal = None
+            return
+
+        recruits = []
+        if not game.clan.outside_groups[CatGroup.ROGUE_GROUP_ID].members:
+            # nobody to join, so your cat finds a stray or two to band together with
+            strays = get_nearby_strays()
+            recruits = random.sample(strays, min(len(strays), random.randint(1, 2)))
+            if not recruits:
+                recruits = create_new_cat(
+                    Cat,
+                    rank=CatRank.ROGUE,
+                    original_social=CatSocial.ROGUE,
+                    outside=True,
+                )
+
+        move_your_cat_to_group(CatGroup.ROGUE_GROUP_ID)
+        for cat in recruits:
+            move_to_group(cat, CatGroup.ROGUE_GROUP_ID)
+
+        if recruits:
+            text = i18n.t("screens.your_den.event_became_rogue", count=len(recruits))
+        else:
+            text = i18n.t("screens.your_den.event_joined_rogues")
+        game.cur_events_list.insert(
+            0,
+            EventInformation(
+                event_text_adjust(
+                    Cat,
+                    text,
+                    main_cat=your_cat,
+                    random_cat=recruits[0] if recruits else None,
+                ),
+                ["misc"],
+                [your_cat.ID] + [c.ID for c in recruits],
+            ),
+        )
+        game.clan.your_cat_goal = None
 
 
 def exile_or_forgive(cat):
@@ -3584,7 +3781,7 @@ def exile_or_forgive(cat):
         )
 
     if not int(random.random() * fate):
-        cat.status.exile_from_group()
+        cat.exile()
         text = event_text_adjust(
             Cat,
             text=(

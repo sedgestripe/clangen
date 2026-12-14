@@ -1,0 +1,30 @@
+[
+    {
+        "event_id": "outsider_death_goal_rogue1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "m_c tried to prove {PRONOUN/m_c/self} to a band of rogues by raiding a fox den but the fox was home.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c was killed by a fox while trying to impress a band of rogues."
+            }
+        ]
+    }
+]

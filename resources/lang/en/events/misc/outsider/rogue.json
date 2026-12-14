@@ -1,0 +1,92 @@
+[
+    {
+        "event_id": "outsider_misc_rogue_sleep1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c and r_c argued over who got to sleep in the warmest spot in the den.",
+        "r_c": {},
+        "relationships": [
+            {
+                "cats_from": [
+                    "m_c"
+                ],
+                "cats_to": [
+                    "r_c"
+                ],
+                "mutual": true,
+                "values": [
+                    "like"
+                ],
+                "amount": -5,
+                "log": {
+                    "cats_from": "cat_from argued with cat_to over the warmest sleeping spot.",
+                    "cats_to": "cat_from argued with cat_to over the warmest sleeping spot."
+                }
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_misc_rogue_fence1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c taught r_c a trick for slipping through Twoleg fences unseen.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "r_c": {},
+        "relationships": [
+            {
+                "cats_from": [
+                    "r_c"
+                ],
+                "cats_to": [
+                    "m_c"
+                ],
+                "mutual": false,
+                "values": [
+                    "respect",
+                    "trust"
+                ],
+                "amount": 5,
+                "log": {
+                    "cats_from": "cat_to taught cat_from how to slip through Twoleg fences unseen."
+                }
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_misc_rogue_marks1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c marked the edge of {PRONOUN/m_c/poss} group's territory, daring any other rogues to cross it.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        }
+    }
+]

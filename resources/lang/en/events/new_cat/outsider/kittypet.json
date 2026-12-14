@@ -1,0 +1,52 @@
+[
+    {
+        "event_id": "outsider_new_cat_kittypet_kitten1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c's housefolk came home with a tiny new kitten, n_c:0. The nest is going to be a lot livelier now.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "kittypet",
+                "status:kitten",
+                "backstory:abandoned4"
+            ]
+        ]
+    },
+    {
+        "event_id": "outsider_new_cat_kittypet_adult1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c's housefolk brought home another cat, n_c:0. m_c isn't sure yet how {PRONOUN/m_c/subject} {VERB/m_c/feel/feels} about sharing.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "kittypet"
+            ]
+        ]
+    }
+]

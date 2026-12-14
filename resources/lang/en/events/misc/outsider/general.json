@@ -1,0 +1,56 @@
+[
+    {
+        "event_id": "outsider_misc_general_sun1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c spent the day sunning {PRONOUN/m_c/self} on a warm rock, with nothing in particular to do."
+    },
+    {
+        "event_id": "outsider_misc_general_tongues1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c and r_c shared tongues after a long day.",
+        "r_c": {},
+        "relationships": [
+            {
+                "cats_from": [
+                    "m_c"
+                ],
+                "cats_to": [
+                    "r_c"
+                ],
+                "mutual": true,
+                "values": [
+                    "like",
+                    "comfort"
+                ],
+                "amount": 5,
+                "log": {
+                    "cats_from": "cat_from and cat_to shared tongues after a long day.",
+                    "cats_to": "cat_from and cat_to shared tongues after a long day."
+                }
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_misc_general_patrol1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c spotted a Clan patrol in the distance and watched them until they disappeared into the trees."
+    }
+]

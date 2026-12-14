@@ -1,0 +1,227 @@
+[
+    {
+        "event_id": "rogue_group_hunt_rats1",
+        "types": [
+            "hunting"
+        ],
+        "frequency": 4,
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "required_cat_types": {
+            "patrol_cats": [
+                2,
+                6
+            ]
+        },
+        "chance_of_success": 50,
+        "patrol_art": "hunt_general_intro",
+        "intro_strings": [
+            "p_l leads the group out past the Twolegplace, where the rats grow fat on Twoleg scraps."
+        ],
+        "decline_strings": [
+            "On second thought, p_l decides the rats can wait."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "The group spreads out among the trash and flushes the rats toward each other. They head home with plenty to share."
+                ],
+                "exp_gained": 10,
+                "supply": [
+                    {
+                        "type": "freshkill",
+                        "adjust": "increase_medium"
+                    }
+                ]
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "p_l knows these rats by heart and places each cat exactly where the prey will bolt. It's a good day's hunting."
+                ],
+                "exp_gained": 10,
+                "involved_cats": {
+                    "p_l": {
+                        "stat": {
+                            "skill": [
+                                "HUNTER,1",
+                                "CLEVER,1"
+                            ]
+                        }
+                    }
+                },
+                "supply": [
+                    {
+                        "type": "freshkill",
+                        "adjust": "increase_large"
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "A Twoleg comes out of the nest shouting, and the rats scatter. So does the patrol."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    },
+    {
+        "event_id": "rogue_group_hunt_rabbit1",
+        "types": [
+            "hunting"
+        ],
+        "frequency": 4,
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "required_cat_types": {
+            "patrol_cats": [
+                2,
+                6
+            ]
+        },
+        "involved_cats": {
+            "r_c0": {}
+        },
+        "chance_of_success": 50,
+        "patrol_art": "hunt_general_intro",
+        "intro_strings": [
+            "The group creeps to the edge of an open field. If they spread out, they might be able to drive a rabbit into a trap."
+        ],
+        "decline_strings": [
+            "p_l decides the field is too exposed today."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "r_c0 flushes a rabbit from the long grass and chases it straight into p_l's waiting claws."
+                ],
+                "exp_gained": 10,
+                "supply": [
+                    {
+                        "type": "freshkill",
+                        "adjust": "increase_medium"
+                    }
+                ]
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "Everyone moves together without a word, and two rabbits fall before the rest of them knows anything is wrong."
+                ],
+                "exp_gained": 10,
+                "involved_cats": {
+                    "p_l": {
+                        "stat": {
+                            "skill": [
+                                "COOPERATIVE,1",
+                                "RUNNER,1"
+                            ]
+                        }
+                    }
+                },
+                "supply": [
+                    {
+                        "type": "freshkill",
+                        "adjust": "increase_large"
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "r_c0 charges too early, and every rabbit in the field vanishes down its burrow."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    },
+    {
+        "event_id": "rogue_group_hunt_scraps1",
+        "types": [
+            "hunting"
+        ],
+        "frequency": 4,
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "required_cat_types": {
+            "patrol_cats": [
+                2,
+                6
+            ]
+        },
+        "chance_of_success": 50,
+        "patrol_art": "hunt_general_intro",
+        "intro_strings": [
+            "p_l spots a pile of Twoleg food left out behind one of the nests."
+        ],
+        "decline_strings": [
+            "It smells strange. The group leaves it alone."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "The group grabs what it can carry and slips away before anyone notices. It isn't real prey, but it'll fill their bellies."
+                ],
+                "exp_gained": 10,
+                "supply": [
+                    {
+                        "type": "freshkill",
+                        "adjust": "increase_small"
+                    }
+                ]
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "p_l knows which Twoleg nests throw out the most food, and leads the group on a round of all of them."
+                ],
+                "exp_gained": 10,
+                "involved_cats": {
+                    "p_l": {
+                        "stat": {
+                            "skill": [
+                                "SENSE,1",
+                                "CLEVER,1"
+                            ]
+                        }
+                    }
+                },
+                "supply": [
+                    {
+                        "type": "freshkill",
+                        "adjust": "increase_medium"
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "A dog comes around the corner of the nest before anyone can grab a bite. The group runs."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    }
+]

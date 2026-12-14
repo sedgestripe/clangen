@@ -37,11 +37,8 @@ def trigger_interaction(
     :param is_joining: Set True if generated interaction should be "joining" instead of "normal"
     :return: True if interaction occurred, False otherwise
     """
-    # only interact between two player clan cats
-    if (
-        not main_cat.status.alive_in_player_clan
-        or not other_cat.status.alive_in_player_clan
-    ):
+    # LG: only interact between two cats living in the same group
+    if not main_cat.status.lives_with(other_cat.status):
         return False
     # no interacting with self
     if main_cat == other_cat:

@@ -1,0 +1,51 @@
+[
+    {
+        "event_id": "outsider_new_cat_rogue_join1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "A rogue named n_c:0 asked to join m_c's group, and nobody objected.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "rogue"
+            ]
+        ]
+    },
+    {
+        "event_id": "outsider_new_cat_rogue_band1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c crossed paths with a band of rogues led by n_c:0. Both sides kept their claws sheathed, for now.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "meeting",
+                "rogue"
+            ]
+        ]
+    }
+]

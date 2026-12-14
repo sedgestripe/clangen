@@ -1,0 +1,52 @@
+[
+    {
+        "event_id": "outsider_new_cat_loner_kittypet1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c met a kittypet named n_c:0 who couldn't stop asking what it was like to live on {PRONOUN/m_c/poss} own.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "meeting",
+                "kittypet"
+            ]
+        ]
+    },
+    {
+        "event_id": "outsider_new_cat_loner_rogue1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c crossed paths with a rogue named n_c:0. Both of them kept their distance.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "meeting",
+                "rogue"
+            ]
+        ]
+    }
+]

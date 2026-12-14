@@ -1,0 +1,150 @@
+[
+    {
+        "event_id": "rogue_group_train_fight1",
+        "types": [
+            "training"
+        ],
+        "frequency": 4,
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "required_cat_types": {
+            "patrol_cats": [
+                2,
+                6
+            ]
+        },
+        "involved_cats": {
+            "r_c0": {}
+        },
+        "chance_of_success": 50,
+        "patrol_art": "train_general_intro",
+        "intro_strings": [
+            "p_l gathers the group for fighting practice. Rogues don't follow any warrior code, and they don't fight fair."
+        ],
+        "decline_strings": [
+            "p_l calls it off. Everyone's too tired today."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "p_l shows the group a few dirty tricks: a feint at the eyes, a swipe at the legs. By the end of the session, everyone's a little quicker."
+                ],
+                "exp_gained": 20
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "p_l pins r_c0 again and again until r_c0 finally works out how to roll free. Everyone cheers when it happens."
+                ],
+                "exp_gained": 20,
+                "involved_cats": {
+                    "p_l": {
+                        "stat": {
+                            "skill": [
+                                "FIGHTER,1",
+                                "TEACHER,1"
+                            ]
+                        }
+                    }
+                },
+                "relationship_changes": [
+                    {
+                        "cats_from": [
+                            "r_c0"
+                        ],
+                        "cats_to": [
+                            "p_l"
+                        ],
+                        "mutual": false,
+                        "values": [
+                            "respect"
+                        ],
+                        "amount": 5,
+                        "log": {
+                            "cats_from": "cat_from learned to fight dirty from cat_to."
+                        }
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "The practice gets out of hand, and r_c0 storms off after being swatted a little too hard."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    },
+    {
+        "event_id": "rogue_group_train_climb1",
+        "types": [
+            "training"
+        ],
+        "frequency": 4,
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "required_cat_types": {
+            "patrol_cats": [
+                2,
+                6
+            ]
+        },
+        "involved_cats": {
+            "r_c0": {}
+        },
+        "chance_of_success": 50,
+        "patrol_art": "train_general_intro",
+        "intro_strings": [
+            "p_l challenges the group to a race up the old Twoleg fence and across the rooftops."
+        ],
+        "decline_strings": [
+            "Nobody's in the mood for racing today."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "The group scrambles up the fence and across the roofs, and nobody falls off. Mostly."
+                ],
+                "exp_gained": 20
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "p_l is first to the top by a whisker-length and spends the rest of the day being smug about it."
+                ],
+                "exp_gained": 20,
+                "involved_cats": {
+                    "p_l": {
+                        "stat": {
+                            "skill": [
+                                "CLIMBER,1",
+                                "RUNNER,1"
+                            ]
+                        }
+                    }
+                }
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "r_c0 slips on a loose board and lands in a heap. Everyone decides to call it a day."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    }
+]

@@ -1,0 +1,24 @@
+[
+    {
+        "event_id": "outsider_misc_goal_rogue1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c watched a band of rogues from a distance, studying how they hunted together."
+    },
+    {
+        "event_id": "outsider_misc_goal_rogue2",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c sharpened {PRONOUN/m_c/poss} claws on a tree trunk, trying to look tougher than {PRONOUN/m_c/subject} felt."
+    }
+]

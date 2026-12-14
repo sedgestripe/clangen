@@ -1,0 +1,199 @@
+[
+    {
+        "event_id": "life_kittypet_bird1",
+        "types": [
+            "lifegen"
+        ],
+        "frequency": 4,
+        "required_cat_types": {
+            "patrol_cats": [
+                1,
+                1
+            ]
+        },
+        "chance_of_success": 50,
+        "patrol_art": "hunt_general_intro",
+        "intro_strings": [
+            "You slip through the gap in the fence into the garden next door. A bird is pecking at the seeds the Twolegs put in a weird container."
+        ],
+        "decline_strings": [
+            "You're comfortable where you are. The bird can live another day."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "You creep low through the flowers, wriggle your hindquarters, and pounce. The bird barely has time to squawk. Your housefolk won't know what to make of this."
+                ],
+                "exp_gained": 10
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "You've watched birds from the window for so long that you know exactly how this one will move. It doesn't stand a chance."
+                ],
+                "exp_gained": 10,
+                "involved_cats": {
+                    "s_c0": {
+                        "prior_abbreviation": [
+                            "p_l"
+                        ],
+                        "stat": {
+                            "skill": [
+                                "HUNTER,1",
+                                "STEALTH,1"
+                            ]
+                        }
+                    }
+                }
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "The bird spots your tail twitching and flaps off to a branch, squawking at you the whole way."
+                ],
+                "exp_gained": 0
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "A Twoleg in the next nest spots you and yowls loudly. You bolt home before they can catch you."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    },
+    {
+        "event_id": "life_kittypet_woods1",
+        "types": [
+            "lifegen"
+        ],
+        "frequency": 4,
+        "required_cat_types": {
+            "patrol_cats": [
+                1,
+                1
+            ]
+        },
+        "chance_of_success": 50,
+        "patrol_art": "train_general_intro",
+        "intro_strings": [
+            "You wander to the edge of the woods behind your Twoleg nest. The smells here are wild and strange, and somewhere in them is the scent of other cats."
+        ],
+        "decline_strings": [
+            "The woods can wait. You turn back toward your warm nest."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "You pad a little way into the trees, nose working. By the time you head home, you know this patch of woods a little better than before."
+                ],
+                "exp_gained": 10
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "You follow the cat scent to a stream, where a loner is drinking. They're wary of you at first, but you trade a few words before you head home."
+                ],
+                "exp_gained": 10,
+                "involved_cats": {
+                    "n_c0": {
+                        "can_create_new_cat": {},
+                        "status": [
+                            "loner"
+                        ]
+                    }
+                },
+                "meet": [
+                    {
+                        "cats": [
+                            "n_c0"
+                        ]
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "A twig snaps somewhere nearby and you bolt for home, heart pounding. Maybe another day."
+                ],
+                "exp_gained": 0
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "You're so busy sniffing that you lose track of where you came from. It takes you until dark to find your Twoleg nest again."
+                ],
+                "exp_gained": 0,
+                "involved_cats": {
+                    "s_c0": {
+                        "prior_abbreviation": [
+                            "p_l"
+                        ],
+                        "stat": {
+                            "trait": [
+                                "careful",
+                                "nervous",
+                                "insecure"
+                            ]
+                        }
+                    }
+                }
+            }
+        ]
+    },
+    {
+        "event_id": "life_kittypet_housemate1",
+        "types": [
+            "lifegen"
+        ],
+        "frequency": 4,
+        "required_cat_types": {
+            "patrol_cats": [
+                1,
+                1
+            ]
+        },
+        "random_cats": {
+            "r_c:0": {}
+        },
+        "chance_of_success": 50,
+        "patrol_art": "train_general_intro",
+        "intro_strings": [
+            "r_c:0 is crouched behind the Twoleg furniture with {PRONOUN/r_c:0/poss} tail lashing. It looks like {PRONOUN/r_c:0/subject} {VERB/r_c:0/want/wants} to play."
+        ],
+        "decline_strings": [
+            "You're not in the mood. You settle down for a nap instead."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "You and r_c:0 chase each other through the nest until you're both too tired to move, then flop down together in a patch of sun."
+                ],
+                "exp_gained": 10
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "r_c:0 ambushes you from behind a doorway, and you pretend to be terribly surprised. {PRONOUN/r_c:0/subject/CAP} {VERB/r_c:0/look/looks} very pleased with {PRONOUN/r_c:0/self}."
+                ],
+                "exp_gained": 10
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "The two of you knock something off a shelf, and your housefolk come running. You both scatter."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    }
+]

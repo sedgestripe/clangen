@@ -1,0 +1,56 @@
+[
+    {
+        "event_id": "outsider_death_kittypet_monster1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "m_c darted across the Thunderpath after a bird and never made it to the other side.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c was hit by a monster."
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_death_kittypet_healer1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "m_c fell ill, and {PRONOUN/m_c/poss} housefolk carried {PRONOUN/m_c/object} away to the medicine Twoleg. {PRONOUN/m_c/subject/CAP} never came home.",
+        "m_c": {
+            "age": [
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c fell ill and never came home from the Twoleg healer."
+            }
+        ]
+    }
+]

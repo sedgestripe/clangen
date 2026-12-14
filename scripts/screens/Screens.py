@@ -349,6 +349,8 @@ class Screens:
     def show_menu_buttons(self):
         """This shows all menu buttons, and makes them interact-able."""
         rebuild_moon_n_season_indicator()
+        # LG
+        scripts.screens.screens_core.screens_core.update_dens_menu()
 
         for name, button in self.menu_buttons.items():
             if name in [
@@ -439,33 +441,29 @@ class Screens:
         ):
             HerbManagementWindow()
         # OPEN LEADER
-        elif (
-            event.ui_element
-            == Screens.menu_buttons["dens"].child_button_dicts[
-                "screens.core.leader_den"
-            ]
+        # LG: the Clan's dens aren't in the menu while your cat lives outside the Clan, so these use .get()
+        elif event.ui_element == Screens.menu_buttons["dens"].child_button_dicts.get(
+            "screens.core.leader_den"
         ):
             self.change_screen(GameScreen.LEADER_DEN)
+        # OPEN YOUR DEN
+        elif event.ui_element == Screens.menu_buttons["dens"].child_button_dicts.get(
+            "screens.core.your_den"
+        ):
+            self.change_screen(GameScreen.YOUR_DEN)
         # OPEN MEDICINE
-        elif (
-            event.ui_element
-            == Screens.menu_buttons["dens"].child_button_dicts[
-                "screens.core.medicine_cat_den"
-            ]
+        elif event.ui_element == Screens.menu_buttons["dens"].child_button_dicts.get(
+            "screens.core.medicine_cat_den"
         ):
             self.change_screen(GameScreen.MED_DEN)
         # OPEN WARRIOR
-        elif (
-            event.ui_element
-            == Screens.menu_buttons["dens"].child_button_dicts[
-                "screens.core.warriors_den"
-            ]
+        elif event.ui_element == Screens.menu_buttons["dens"].child_button_dicts.get(
+            "screens.core.warriors_den"
         ):
             self.change_screen(GameScreen.WARRIOR_DEN)
         # OPEN CLEARING/MEDIATOR
-        elif (
-            event.ui_element
-            == Screens.menu_buttons["dens"].child_button_dicts["screens.core.clearing"]
+        elif event.ui_element == Screens.menu_buttons["dens"].child_button_dicts.get(
+            "screens.core.clearing"
         ):
             self.change_screen(GameScreen.MEDIATION)
         # GO TO CAMP

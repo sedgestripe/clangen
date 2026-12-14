@@ -162,12 +162,7 @@ def rebuild_top_menu_buttons():
     menu_buttons["dens"] = UIDropDown(
         pygame.Rect((0, 60), (58, 30)),
         "screens.core.dens",
-        item_list=[
-            "screens.core.leader_den",
-            "screens.core.medicine_cat_den",
-            "screens.core.warriors_den",
-            "screens.core.clearing",
-        ],
+        item_list=CLAN_DENS,
         child_dimensions=(150, 30),
         center_children=True,
         parent_style=ButtonStyles.MENU_MIDDLE,
@@ -258,6 +253,32 @@ def rebuild_top_menu_buttons():
     del heading_rect
 
     rebuild_moon_n_season_indicator()
+
+
+CLAN_DENS = [
+    "screens.core.leader_den",
+    "screens.core.medicine_cat_den",
+    "screens.core.warriors_den",
+    "screens.core.clearing",
+]
+
+
+def update_dens_menu():
+    """
+    LG: While your cat lives outside the Clan, the Clan's dens aren't theirs to visit. They have their own den instead.
+    """
+    dens = menu_buttons.get("dens")
+    if not dens:
+        return
+
+    your_cat = game.clan.your_cat if game.clan else None
+    if your_cat and not your_cat.dead and not your_cat.status.alive_in_player_clan:
+        item_list = ["screens.core.your_den"]
+    else:
+        item_list = CLAN_DENS
+
+    if list(dens.child_button_dicts.keys()) != item_list:
+        dens.new_item_list(item_list)
 
 
 def rebuild_moon_n_season_indicator(change_moon: bool = False, visible: bool = False):

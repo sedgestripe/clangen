@@ -1,0 +1,27 @@
+[
+    {
+        "event_id": "outsider_new_cat_exiled_loner1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c met a loner named n_c:0 who didn't ask why {PRONOUN/m_c/subject} {VERB/m_c/were/was} alone. m_c was grateful for that.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "meeting",
+                "loner"
+            ]
+        ]
+    }
+]

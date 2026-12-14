@@ -7,7 +7,7 @@ import pygame_gui
 from pygame_gui.core import ObjectID, UIContainer
 
 from scripts.cat.cats import Cat
-from scripts.cat.enums import CatRank, CatAge
+from scripts.cat.enums import CatRank, CatAge, CatSocial
 from scripts.cat.factories.create_example_cat import create_example_cats
 from scripts.config import get_config
 from scripts.game_structure import constants
@@ -28,6 +28,13 @@ from scripts.screens.make_clan_screens.MakeClanScreenBase import MakeClanScreenB
 
 
 class ChooseCatsScreen(MakeClanScreenBase):
+    # LG: the places your cat can start out
+    origin_options = (
+        CatSocial.CLANCAT,
+        CatSocial.KITTYPET,
+        CatSocial.LONER,
+        CatSocial.ROGUE,
+    )
     path = "resources/images/pick_clan_screen"
     ui_images = {
         "name_frame": pygame.image.load(f"{path}/name_frame.png").convert_alpha(),
@@ -115,6 +122,24 @@ class ChooseCatsScreen(MakeClanScreenBase):
         self.clan_info.your_cat = None
         switch_set_value(Switch.future_clan_cats, [])
         # resetting your cat when you resturn from the customiser
+
+        # LG: where your cat starts out
+        self.elements["start_as"] = pygame_gui.elements.UITextBox(
+            "screens.make_clan.start_as",
+            ui_scale(pygame.Rect((580, 160), (200, -1))),
+            object_id=get_text_box_theme("#text_box_30_horizcenter"),
+            manager=MANAGER,
+        )
+        for i, social in enumerate(self.origin_options):
+            self.elements[f"origin_{social}"] = UISurfaceImageButton(
+                ui_scale(pygame.Rect((621, 195 + i * 40), (118, 30))),
+                f"screens.make_clan.origin_{social}",
+                get_button_dict(ButtonStyles.SQUOVAL, (118, 30)),
+                object_id="@buttonstyles_squoval",
+                manager=MANAGER,
+                tool_tip_text=f"screens.make_clan.origin_{social}_tooltip",
+            )
+        self.update_origin_buttons()
 
         # create background pizzazz
         self.elements["background"] = UIModifiedImage(
@@ -310,8 +335,24 @@ class ChooseCatsScreen(MakeClanScreenBase):
                 if self.selected_cat:
                     switch_set_value(Switch.cat, self.selected_cat.ID)
                 self.change_screen(GameScreen.MAKE_CLAN_CUSTOM_CAT)
+            # LG
+            else:
+                for social in self.origin_options:
+                    if event.ui_element == self.elements[f"origin_{social}"]:
+                        self.clan_info.social = social
+                        self.update_origin_buttons()
 
         return super().handle_event(event)
+
+    def update_origin_buttons(self):
+        """
+        LG: Disables the button for the origin that's currently picked
+        """
+        for social in self.origin_options:
+            if self.clan_info.social == social:
+                self.elements[f"origin_{social}"].disable()
+            else:
+                self.elements[f"origin_{social}"].enable()
 
     def create_clan_members(self):
         # EDITED FOR LG: used to be choose_random_cats

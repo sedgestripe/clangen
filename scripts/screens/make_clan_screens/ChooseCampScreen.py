@@ -1,4 +1,4 @@
-from random import randrange
+from random import randint
 
 import i18n
 import pygame
@@ -17,7 +17,6 @@ from scripts.ui.scale import ui_scale, ui_scale_dimensions, ui_scale_offset
 
 from scripts.screens.make_clan_screens.MakeClanScreenBase import MakeClanScreenBase
 from scripts.ui.windows.cruel_locked_action import CruelLockedAction
-from scripts.cat.enums import CatSocial
 
 
 class ChooseCampScreen(MakeClanScreenBase):
@@ -158,7 +157,8 @@ class ChooseCampScreen(MakeClanScreenBase):
                 max_camps = len(
                     (self.get_possible_camps()[self.clan_info.biome]).keys()
                 )
-                self.selected_camp_tab = randrange(1, max_camps)
+                # randint includes the last camp
+                self.selected_camp_tab = randint(1, max_camps)
                 self.clan_info.camp_bg = f"camp{self.selected_camp_tab}"
                 self.refresh_selected_camp()
                 self.refresh_text_and_buttons()
@@ -304,83 +304,47 @@ class ChooseCampScreen(MakeClanScreenBase):
     # LG
     def get_possible_camps(self):
         """
-        LG: returns a dict of all possible camps based on selected biome and social
+        LG: returns a dict of all possible camps based on the selected biome
         """
         # this dict makes tab generation waaaaay easier
         # even if the dict itself is pretty uggo
-        if self.clan_info.your_cat.status.social == CatSocial.CLANCAT:
-            camp_dict = {
-                "Forest": {
-                    "1": {"camp_name": "camp_classic", "button_width": 85},
-                    "2": {"camp_name": "camp_gully", "button_width": 70},
-                    "3": {"camp_name": "camp_grotto", "button_width": 85},
-                    "4": {"camp_name": "camp_lakeside", "button_width": 100},
-                    "5": {"camp_name": "camp_pine", "button_width": 100},
-                    "6": {"camp_name": "camp_birch", "button_width": 85},
-                },
-                "Mountainous": {
-                    "1": {"camp_name": "camp_cliff", "button_width": 70},
-                    "2": {"camp_name": "camp_cavern", "button_width": 90},
-                    "3": {"camp_name": "camp_crystal_river", "button_width": 130},
-                    "4": {"camp_name": "camp_rocky_slope", "button_width": 135},
-                    "5": {"camp_name": "camp_quarry", "button_width": 85},
-                    "6": {"camp_name": "camp_ruins", "button_width": 85},
-                },
-                "Plains": {
-                    "1": {"camp_name": "camp_grasslands", "button_width": 115},
-                    "2": {"camp_name": "camp_tunnels", "button_width": 90},
-                    "3": {"camp_name": "camp_wastelands", "button_width": 115},
-                    "4": {"camp_name": "camp_taiga", "button_width": 100},
-                    "5": {"camp_name": "camp_desert", "button_width": 100},
-                    "6": {"camp_name": "camp_city", "button_width": 85},
-                    "7": {"camp_name": "camp_farm", "button_width": 85},
-                    "8": {"camp_name": "camp_bushland", "button_width": 105},
-                    "9": {"camp_name": "camp_castle", "button_width": 95},
-                    "10": {"camp_name": "camp_bridge", "button_width": 85},
-                },
-                "Beach": {
-                    "1": {"camp_name": "camp_tidepools", "button_width": 110},
-                    "2": {"camp_name": "camp_tidal_cave", "button_width": 110},
-                    "3": {"camp_name": "camp_shipwreck", "button_width": 110},
-                    "4": {"camp_name": "camp_fjord", "button_width": 80},
-                    "5": {"camp_name": "camp_tropical_island", "button_width": 140},
-                    "6": {"camp_name": "camp_quay", "button_width": 75},
-                },
-            }
-        elif self.clan_info.your_cat.status.social == CatSocial.ROGUE:
-            camp_dict = {
-                "Forest": {"1": {"camp_name": "rogue_forest", "button_width": 110}},
-                "Mountainous": {
-                    "1": {"camp_name": "rogue_mountainous", "button_width": 110}
-                },
-                "Plains": {"1": {"camp_name": "rogue_plains", "button_width": 110}},
-                "Beach": {"1": {"camp_name": "rogue_beach", "button_width": 110}},
-            }
-        elif self.clan_info.your_cat.status.social == CatSocial.LONER:
-            camp_dict = {
-                "Forest": {"1": {"camp_name": "loner_forest", "button_width": 110}},
-                "Mountainous": {
-                    "1": {"camp_name": "loner_mountainous", "button_width": 110}
-                },
-                "Plains": {"1": {"camp_name": "loner_plains", "button_width": 110}},
-                "Beach": {"1": {"camp_name": "loner_beach", "button_width": 110}},
-            }
-        elif self.clan_info.your_cat.status.social == CatSocial.KITTYPET:
-            camp_dict = {
-                "Forest": {"1": {"camp_name": "household_forest", "button_width": 110}},
-                "Mountainous": {
-                    "1": {"camp_name": "household_mountainous", "button_width": 110}
-                },
-                "Plains": {"1": {"camp_name": "household_plains", "button_width": 110}},
-                "Beach": {"1": {"camp_name": "household_beach", "button_width": 110}},
-            }
-        else:
-            camp_dict = {
-                "Forest": {"1": {"camp_name": "no_group_forest", "button_width": 110}},
-                "Mountainous": {
-                    "1": {"camp_name": "no_group_mountainous", "button_width": 110}
-                },
-                "Plains": {"1": {"camp_name": "no_group_plains", "button_width": 110}},
-                "Beach": {"1": {"camp_name": "no_group_beach", "button_width": 110}},
-            }
+        # LG: this is always the Clan's camp, outsider groups get a random background for the biome
+        camp_dict = {
+            "Forest": {
+                "1": {"camp_name": "camp_classic", "button_width": 85},
+                "2": {"camp_name": "camp_gully", "button_width": 70},
+                "3": {"camp_name": "camp_grotto", "button_width": 85},
+                "4": {"camp_name": "camp_lakeside", "button_width": 100},
+                "5": {"camp_name": "camp_pine", "button_width": 100},
+                "6": {"camp_name": "camp_birch", "button_width": 85},
+            },
+            "Mountainous": {
+                "1": {"camp_name": "camp_cliff", "button_width": 70},
+                "2": {"camp_name": "camp_cavern", "button_width": 90},
+                "3": {"camp_name": "camp_crystal_river", "button_width": 130},
+                "4": {"camp_name": "camp_rocky_slope", "button_width": 135},
+                "5": {"camp_name": "camp_quarry", "button_width": 85},
+                "6": {"camp_name": "camp_ruins", "button_width": 85},
+            },
+            "Plains": {
+                "1": {"camp_name": "camp_grasslands", "button_width": 115},
+                "2": {"camp_name": "camp_tunnels", "button_width": 90},
+                "3": {"camp_name": "camp_wastelands", "button_width": 115},
+                "4": {"camp_name": "camp_taiga", "button_width": 100},
+                "5": {"camp_name": "camp_desert", "button_width": 100},
+                "6": {"camp_name": "camp_city", "button_width": 85},
+                "7": {"camp_name": "camp_farm", "button_width": 85},
+                "8": {"camp_name": "camp_bushland", "button_width": 105},
+                "9": {"camp_name": "camp_castle", "button_width": 95},
+                "10": {"camp_name": "camp_bridge", "button_width": 85},
+            },
+            "Beach": {
+                "1": {"camp_name": "camp_tidepools", "button_width": 110},
+                "2": {"camp_name": "camp_tidal_cave", "button_width": 110},
+                "3": {"camp_name": "camp_shipwreck", "button_width": 110},
+                "4": {"camp_name": "camp_fjord", "button_width": 80},
+                "5": {"camp_name": "camp_tropical_island", "button_width": 140},
+                "6": {"camp_name": "camp_quay", "button_width": 75},
+            },
+        }
         return camp_dict

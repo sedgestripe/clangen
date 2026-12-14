@@ -149,13 +149,6 @@ class ChooseRebornScreen(Screens):
             manager=MANAGER,
         )
 
-        self.cant_switch_warning = pygame_gui.elements.UITextBox(
-            "You can't switch to an outside cat yet!",
-            ui_scale(pygame.Rect((100, 210), (200, 100))),
-            object_id=get_text_box_theme("#text_box_26_horizcenter"),
-            manager=MANAGER,
-        )
-        self.cant_switch_warning.hide()
 
         self.back_button = UISurfaceImageButton(
             ui_scale(pygame.Rect((25, 60), (105, 30))),
@@ -302,9 +295,6 @@ class ChooseRebornScreen(Screens):
         self.unknown_tab.kill()
         del self.unknown_tab
 
-        if self.cant_switch_warning:
-            self.cant_switch_warning.kill()
-            del self.cant_switch_warning
 
         self.list_frame.kill()
 
@@ -432,15 +422,11 @@ class ChooseRebornScreen(Screens):
             i += 1
 
     def update_tabs(self):
-        if self.selected_cat and self.selected_cat.status.is_outsider:
+        # LG: outsiders can be switched to now, if they live with your cat
+        if self.selected_cat is None:
             self.confirm_cat.disable()
-            self.cant_switch_warning.show()
-        elif self.selected_cat is None:
-            self.confirm_cat.disable()
-            self.cant_switch_warning.hide()
         else:
             self.confirm_cat.enable()
-            self.cant_switch_warning.hide()
 
         if self.current_list == "alive":
             self.starclan_tab.hide()
@@ -454,11 +440,21 @@ class ChooseRebornScreen(Screens):
     def get_valid_cats(self):
         valid_mentors = []
 
+        # LG: the cats your cat lived with, even if your cat has died
+        your_cat = game.clan.your_cat
+        if your_cat.dead:
+            your_group_ID = your_cat.status.get_last_living_group()
+        else:
+            your_group_ID = your_cat.status.group_ID
+        if not your_group_ID:
+            your_group_ID = CatGroup.PLAYER_CLAN_ID
+
         for cat in Cat.all_cats_list:
             if self.current_list == "alive":
                 if (
-                    cat.status.alive_in_your_cat_group
-                    and not cat.ID == game.clan.your_cat.ID
+                    not cat.dead
+                    and cat.status.group_ID == your_group_ID
+                    and not cat.ID == your_cat.ID
                 ):
                     valid_mentors.append(cat)
             else:

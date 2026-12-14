@@ -5,7 +5,7 @@ from typing import Union
 import i18n
 
 from scripts.config import get_config
-from scripts.cat.enums import CatRank, CatAge, CatGroup
+from scripts.cat.enums import CatRank, CatAge, CatGroup, CatSocial
 
 
 def scale_progress(current: float, ceiling: int, amount: float) -> float:
@@ -94,7 +94,11 @@ class SkillPath(Enum):
             all_unique.update(skills)
             if cat_group == grp:
                 matching_unique = skills
-        blocked = (all_unique - set(matching_unique)) | set(exclude)
+        blocked = (
+            (all_unique - set(matching_unique))
+            | set(exclude)
+            | set(GROUP_EXCLUDED_SKILLS.get(cat_group, ()))
+        )
 
         uncommon_paths = [
             i
@@ -145,11 +149,33 @@ GROUP_UNIQUE_SKILLS = {
     ),
 }
 
+# no kittypet
+GROUP_EXCLUDED_SKILLS = {
+    CatGroup.HOUSEHOLD: (
+        SkillPath.STAR,
+        SkillPath.DARK,
+        SkillPath.CAMP,
+    ),
+}
+
 
 class HiddenSkillEnum(Enum):
     ROGUE = "rogue's knowledge"
     LONER = "loner's knowledge"
     KITTYPET = "kittypet's knowledge"
+
+
+SOCIAL_SKILL_GROUPS = {
+    CatSocial.ROGUE: CatGroup.ROGUE_GROUP,
+    CatSocial.LONER: CatGroup.LONER_GROUP,
+    CatSocial.KITTYPET: CatGroup.HOUSEHOLD,
+}
+
+SOCIAL_HIDDEN_SKILLS = {
+    CatSocial.ROGUE: HiddenSkillEnum.ROGUE,
+    CatSocial.LONER: HiddenSkillEnum.LONER,
+    CatSocial.KITTYPET: HiddenSkillEnum.KITTYPET,
+}
 
 
 class SkillTypeFlag(Flag):

@@ -1,0 +1,30 @@
+[
+    {
+        "event_id": "outsider_death_goal_loner1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "m_c had grown used to looking after {PRONOUN/m_c/self}, but an infected wound was too much to handle alone.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c died of an infected wound, alone."
+            }
+        ]
+    }
+]

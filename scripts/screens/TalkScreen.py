@@ -93,7 +93,10 @@ class TalkScreen(Screens):
         self.the_cat = Cat.all_cats.get(switch_get_value(Switch.cat))
         self.dialogue_class = Dialogue(cat=self.the_cat, you=game.clan.your_cat)
         self.speaking_cat = self.the_cat
-        self.other_clan = choice(game.clan.all_other_clans)
+        # LG: there might not be any other Clans
+        self.other_clan = (
+            choice(game.clan.all_other_clans) if game.clan.all_other_clans else None
+        )
 
         self.cat_dict.clear()
         self.other_dict.clear()
@@ -268,9 +271,9 @@ class TalkScreen(Screens):
 
         available_biome = ["Forest", "Mountainous", "Plains", "Beach"]
         biome = game.clan.biome
+        # LG: only the background falls back to Forest, the Clan keeps its own biome
         if biome not in available_biome:
             biome = available_biome[0]
-            game.clan.biome = biome
         biome = biome.lower()
 
         all_backgrounds = []

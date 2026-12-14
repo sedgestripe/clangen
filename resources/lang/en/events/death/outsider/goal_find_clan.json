@@ -1,0 +1,30 @@
+[
+    {
+        "event_id": "outsider_death_goal_findclan1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "m_c was following an old scent trail that might have led to a Clan when {PRONOUN/m_c/subject} stepped onto a Thunderpath without looking. {PRONOUN/m_c/subject} didn't see the monster coming.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c was hit by a monster while searching for a Clan."
+            }
+        ]
+    }
+]

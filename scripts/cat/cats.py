@@ -642,24 +642,41 @@ class Cat:
 
     def return_home(self):
         """
-        Handles the outside MC attempting to return to the Clan
+        Handles a cat outside the Clan trying to come home. Exiled cats have to be let back in, while lost cats and
+        cats who left are welcomed back. Returns True if they're back in the Clan.
         """
 
         event_types = ["misc"]
 
-        if not int(
+        # LG: lost cats and cats who left don't need a vote
+        if not self.status.is_exiled(CatGroup.PLAYER_CLAN_ID):
+            text = "m_c finds {PRONOUN/m_c/poss} way back to c_n's territory, and the Clan welcomes {PRONOUN/m_c/object} home."
+        elif not int(
             random() * constants.CONFIG["lifegen"]["shunned_cat"]["return_home_chance"]
         ):
+            text = "The exiled m_c appears on the border one day, begging to be let back into the Clan. After taking a vote, c_n has decided to let {PRONOUN/m_c/object} back in."
+        else:
+            text = None
+
+        if text:
             self.thought = "Is glad to be back"
             event_string = event_text_adjust(
                 Cat,
-                text="The exiled m_c appears on the border one day, begging to be let back into the Clan. After taking a vote, c_n has decided to let {PRONOUN/m_c/object} back in.",
+                text=text,
                 main_cat=self,
                 clan=game.clan,
             )
 
-            # remove the exile from their history so it wont display on their profile
-            self.status.add_to_group(CatGroup.PLAYER_CLAN_ID)
+            # LG: your cat brings their family home with them
+            if self.status.is_your_cat():
+                from scripts.cat.microservices.add_to_clan import (
+                    move_your_cat_to_group,
+                )
+
+                move_your_cat_to_group(CatGroup.PLAYER_CLAN_ID)
+            else:
+                # remove the exile from their history so it wont display on their profile
+                self.status.add_to_group(CatGroup.PLAYER_CLAN_ID)
             game.cur_events_list.insert(
                 0, EventInformation(event_string, event_types, cats_involved=[self.ID])
             )
@@ -684,10 +701,12 @@ class Cat:
             new_social_status = choice(
                 (CatSocial.KITTYPET, CatSocial.LONER, CatSocial.ROGUE)
             )
-        self.status.leave_group(new_social_status=new_social_status, cat_age=cat_age)
-        # LG
-        if new_group_ID:
-            self.status.add_to_group(new_group_ID)
+        # LG: goes straight to the new group, if there is one
+        self.status.leave_group(
+            new_social_status=new_social_status,
+            cat_age=cat_age,
+            new_group_ID=new_group_ID,
+        )
         # ---
 
         self.assign_thought(CatThought.ON_RANK_CHANGE)

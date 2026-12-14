@@ -1,0 +1,27 @@
+[
+    {
+        "event_id": "outsider_new_cat_goal_rogue1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c sought out a rogue named n_c:0 and asked what it took to run with a group like {PRONOUN/n_c:0/poss}'s.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "meeting",
+                "rogue"
+            ]
+        ]
+    }
+]

@@ -182,6 +182,13 @@ class CatGroup(StrEnum):
         )
 
     # LG
+    def is_any_outsider_group(self) -> bool:
+        return self in (
+            self.ROGUE_GROUP,
+            self.LONER_GROUP,
+            self.HOUSEHOLD,
+        )
+
     def get_all_outside_groups_IDs(self):
         """
         Returns a list of groups that the specified cat is NOT a part of.
@@ -209,6 +216,14 @@ class CatGroup(StrEnum):
             self.UNKNOWN_RESIDENCE_ID,
             self.DARK_FOREST_ID,
         )
+
+
+# LG: the outsider group each social category lives in
+OUTSIDER_GROUP_IDS = {
+    CatSocial.ROGUE: CatGroup.ROGUE_GROUP_ID,
+    CatSocial.LONER: CatGroup.LONER_GROUP_ID,
+    CatSocial.KITTYPET: CatGroup.HOUSEHOLD_ID,
+}
 
 
 class CatCompatibility(Enum):

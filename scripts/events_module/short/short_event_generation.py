@@ -5,7 +5,7 @@ import i18n
 import ujson
 
 from scripts.cat.cats import Cat
-from scripts.cat.enums import CatRank
+from scripts.cat.enums import CatRank, CatGroup
 from scripts.cat.skills import SkillPath
 from scripts.clan_resources.freshkill import (
     FRESHKILL_EVENT_ACTIVE,
@@ -61,8 +61,8 @@ def create_short_event(
     :param future_event: If this is being triggered by a future event, pass the future event object here.
     """
     if future_event and (
-        not main_cat.status.alive_in_player_clan
-        or (random_cat and not random_cat.status.alive_in_player_clan)
+        not main_cat.status.is_simulated
+        or (random_cat and not random_cat.status.is_simulated)
     ):
         # we set this to true because we want it to be considered triggered and thus removed
         # however we aren't removing because it was triggered, we're removing because none of the involved cats are eligible
@@ -82,8 +82,11 @@ def create_short_event(
         other_clan = enemy_clan
         sub_types.append("war")
     else:
-        other_clan = random.choice(
-            game.clan.all_other_clans if game.clan.all_other_clans else None
+        # LG: there might not be any other Clans
+        other_clan = (
+            random.choice(game.clan.all_other_clans)
+            if game.clan.all_other_clans
+            else None
         )
 
     # collecting CAMP skill cats for reduction events
@@ -203,7 +206,29 @@ def find_needed_events(frequency, event_type=None, main_cat=None) -> list:
         # general (non-biome) events
         event_list.extend(generate_event_objects(event_type, "general", frequency))
 
+    # LG: outsiders in your cat's group get their own events, the Clan's assume Clan life
+    elif main_cat.status.is_simulated and main_cat.status.is_outsider:
+        for file_name in get_outsider_event_files(main_cat):
+            event_list.extend(
+                generate_event_objects(event_type, f"outsider/{file_name}", frequency)
+            )
+
     return event_list
+
+
+def get_outsider_event_files(main_cat) -> list[str]:
+    """
+    LG: Returns the outsider event files that fit the given cat, found in each event type's outsider folder
+    """
+    file_names = ["general", str(main_cat.status.social)]
+    if main_cat.status.is_exiled(CatGroup.PLAYER_CLAN_ID):
+        file_names.append("exiled")
+    if main_cat.status.is_lost(CatGroup.PLAYER_CLAN_ID):
+        file_names.append("lost")
+    # your cat's goal colours what happens to them
+    if main_cat.status.is_your_cat() and game.clan.your_cat_goal:
+        file_names.append(f"goal_{game.clan.your_cat_goal}")
+    return file_names
 
 
 def get_event_dicts(file_path) -> list:
@@ -216,7 +241,8 @@ def get_event_dicts(file_path) -> list:
             get_resource_directory() + file_path, "r", encoding="utf-8"
         ) as read_file:
             events = ujson.loads(read_file.read())
-    except ValueError:
+    # LG: falls back if the locale doesn't have the file yet too
+    except (ValueError, FileNotFoundError):
         try:
             with open(
                 get_resource_directory(fallback=True) + file_path,
@@ -596,10 +622,11 @@ def filter_events(
                 {},
             )
         else:
+            # LG: random cats come from the main cat's own group
             cat_list = [
                 c
                 for c in Cat.all_cats.values()
-                if c.status.alive_in_player_clan and c != main_cat
+                if c.status.lives_with(main_cat.status) and c != main_cat
             ]
         if not cat_list:
             final_events.remove(chosen_event)

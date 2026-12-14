@@ -1,0 +1,27 @@
+[
+    {
+        "event_id": "outsider_new_cat_goal_otherclan1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c met n_c:0, a loner who traded news with the Clans now and then and knew where all their borders lay.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "meeting",
+                "loner"
+            ]
+        ]
+    }
+]

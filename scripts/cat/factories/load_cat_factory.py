@@ -185,7 +185,7 @@ class LoadCatFactory(BaseCatFactory):
             status.become_lost()
 
         if driven_out:
-            status.change_group_nearness(CatGroup.PLAYER_CLAN_ID)
+            status.set_group_nearness(CatGroup.PLAYER_CLAN_ID, False)
 
         return status
 

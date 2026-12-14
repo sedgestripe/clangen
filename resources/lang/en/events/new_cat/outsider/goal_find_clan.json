@@ -1,0 +1,27 @@
+[
+    {
+        "event_id": "outsider_new_cat_goal_findclan1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "A loner named n_c:0 told m_c about cats who lived in Clans, not far from here.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "meeting",
+                "loner"
+            ]
+        ]
+    }
+]

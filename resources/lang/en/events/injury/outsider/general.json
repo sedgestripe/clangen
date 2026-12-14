@@ -1,0 +1,121 @@
+[
+    {
+        "event_id": "outsider_injury_general_fence1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c misjudged a jump onto a Twoleg fence and landed badly.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "bruises",
+                    "sprain"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c got a scar falling off a Twoleg fence.",
+                "death": "m_c died after a bad fall from a Twoleg fence."
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_injury_general_brambles1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c chased a mouse into a bramble thicket and came out with more scratches than prey.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "scrapes",
+                    "small_cut"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c got a scar from a bramble thicket.",
+                "death": "m_c died from wounds {PRONOUN/m_c/subject} got in a bramble thicket."
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_injury_general_rat1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c was nosing through Twoleg rubbish when a big rat lunged out and bit {PRONOUN/m_c/object}.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "rat_bite"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c was scarred by a rat.",
+                "death": "m_c died from a rat bite."
+            }
+        ]
+    }
+]

@@ -1,0 +1,30 @@
+[
+    {
+        "event_id": "outsider_death_goal_otherclan1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "m_c was travelling toward another Clan's territory when a flooded stream swept {PRONOUN/m_c/object} away.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c drowned on {PRONOUN/m_c/poss} way to join another Clan."
+            }
+        ]
+    }
+]

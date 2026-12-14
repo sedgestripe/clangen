@@ -1,0 +1,64 @@
+[
+    {
+        "event_id": "outsider_misc_kittypet_toy1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c's housefolk brought home a new toy, and {PRONOUN/m_c/subject} spent the whole day batting it around the nest."
+    },
+    {
+        "event_id": "outsider_misc_kittypet_gift1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c caught a mouse and proudly left it for {PRONOUN/m_c/poss} housefolk. They didn't seem as pleased as {PRONOUN/m_c/subject} expected.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        }
+    },
+    {
+        "event_id": "outsider_misc_kittypet_window1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c and r_c curled up together in a patch of sunlight by the window.",
+        "r_c": {},
+        "relationships": [
+            {
+                "cats_from": [
+                    "m_c"
+                ],
+                "cats_to": [
+                    "r_c"
+                ],
+                "mutual": true,
+                "values": [
+                    "comfort"
+                ],
+                "amount": 5,
+                "log": {
+                    "cats_from": "cat_from and cat_to napped together in the sun.",
+                    "cats_to": "cat_from and cat_to napped together in the sun."
+                }
+            }
+        ]
+    }
+]

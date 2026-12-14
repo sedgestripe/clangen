@@ -1,0 +1,42 @@
+[
+    {
+        "event_id": "outsider_injury_goal_findclan1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c followed a faint Clan scent across a Thunderpath and was bumped by a passing monster.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "bruises",
+                    "sprain"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c was scarred by a monster.",
+                "death": "m_c died after being hit by a monster."
+            }
+        ]
+    }
+]

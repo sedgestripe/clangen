@@ -15,13 +15,18 @@ from scripts.cat.enums import (
     CatThought,
 )
 from scripts.cat.factories.new_cat_factory import NewCatFactory
-from scripts.cat.microservices.add_to_clan import add_to_clan, add_dependents_to_clan
+from scripts.cat.microservices.add_to_clan import (
+    add_to_clan,
+    add_dependents_to_clan,
+    join_your_cat_group,
+)
 from scripts.cat.names import Name
 from scripts.cat_relations.cat_handle_funcs import create_relationships_new_cat
 from scripts.cat_relations.enums import RelType
 from scripts.cat_relations.inheritance2 import inheritance_db
 from scripts.cat_relations.relationship import create_one_relationship
 from scripts.clan_package.get_clan_cats import get_random_player_clan_cat
+from scripts.clan_package.outside_groups import lives_with_your_cat_outside
 from scripts.clan_package.settings import get_clan_setting
 from scripts.config import get_config
 from scripts.events_module.parameter_dicts import RelationshipChangeDict
@@ -320,6 +325,17 @@ def create_new_cat_block(
         thought = CatThought.ON_DEATH
         alive = False
 
+    # LG: cats found by your cat's group outside the Clan join or meet the group, not the Clan
+    your_group_ID = (
+        game.clan.your_cat.status.group_ID
+        if lives_with_your_cat_outside(in_event_cats.get("m_c"))
+        else None
+    )
+    joins_your_group = bool(your_group_ID) and not outside and alive
+    if joins_your_group:
+        outside = True
+        new_name = False
+
     # check if we can use an existing cat here
     chosen_cat: Optional["Cat"] = None
     if "exists" in attribute_list:
@@ -350,6 +366,10 @@ def create_new_cat_block(
             chosen_cat = choice(possible_outsiders)
             if not alive:
                 chosen_cat.die()
+            elif joins_your_group:
+                join_your_cat_group(chosen_cat)
+            elif your_group_ID:
+                chosen_cat.status.change_standing(CatStanding.KNOWN, your_group_ID)
             elif not outside:
                 if not rank:
                     rank = chosen_cat.status.get_rank_from_age(chosen_cat.age)
@@ -427,6 +447,13 @@ def create_new_cat_block(
             parent2=parent2.ID if parent2 else None,
             adoptive_parents=adoptive_parents if adoptive_parents else None,
         )
+
+        if joins_your_group:
+            for n_c in new_cats:
+                join_your_cat_group(n_c)
+        elif your_group_ID and alive:
+            for n_c in new_cats:
+                n_c.status.change_standing(CatStanding.KNOWN, your_group_ID)
 
         # NEXT
         # add relations to bio parents, if needed

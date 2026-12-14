@@ -108,7 +108,10 @@ class MoonplaceScreen(Screens):
             for cat in Cat.all_cats_list
             if (cat.dead and cat.status.group == CatGroup.STARCLAN)
         ]
-        self.the_cat = choice(self.starclan_cats)
+        # LG: the Clan's StarClan guide meets them if nobody else is in StarClan yet
+        self.the_cat = (
+            choice(self.starclan_cats) if self.starclan_cats else game.clan.instructor
+        )
 
         self.clan_name_bg = pygame_gui.elements.UIImage(
             ui_scale(pygame.Rect((115, 438), (190, 35))),

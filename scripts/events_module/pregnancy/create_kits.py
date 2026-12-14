@@ -81,7 +81,7 @@ def get_kits(
                 continue
 
             mate = Cat.fetch_cat(mate_id)
-            if not mate or not mate.status.alive_in_player_clan:
+            if not mate or not mate.status.lives_with(cat.status):
                 continue
 
             add_poly_mate = poly_parenting and mate.ID != other_cat.ID
@@ -102,7 +102,7 @@ def get_kits(
                 continue
 
             mate = Cat.fetch_cat(mate_id)
-            if not mate or not mate.status.alive_in_player_clan:
+            if not mate or not mate.status.lives_with(other_cat.status):
                 continue
 
             add_poly_mate = poly_parenting and mate.ID != cat.ID
@@ -215,6 +215,11 @@ def get_kits(
         # if kits are in a clan, the whole clan gets to know
         if cat and cat.status.alive_in_player_clan:
             relationships_to_update = game.clan.clan_cats
+        # LG: kits born in your cat's group get to know the whole group
+        elif cat and cat.status.is_simulated:
+            relationships_to_update = [
+                c.ID for c in Cat.all_cats_list if c.status.lives_with(cat.status)
+            ]
         # if they aren't, then they only know parents, sibling rels will be added later
         elif cat:
             relationships_to_update = [cat.ID]
@@ -320,7 +325,12 @@ def get_kits(
         for c in all_relatives
         if c not in list(parents) and c not in [k.ID for k in all_kitten]
     ]
-    all_relatives = [c for c in all_relatives if c.status.alive_in_player_clan]
+    # LG: relatives in the Clan, plus any in the kits' own group
+    all_relatives = [
+        c
+        for c in all_relatives
+        if c.status.alive_in_player_clan or c.status.lives_with(all_kitten[0].status)
+    ]
 
     for kit in all_kitten:
         for c in all_relatives:
@@ -412,7 +422,7 @@ def get_kits(
 def handle_adoption(cat: Cat, other_cat: Optional[Cat] = None):
     """Handle if the there is no pregnancy but the pair triggered kits chance."""
     if other_cat and (
-        not other_cat.status.alive_in_player_clan or other_cat.birth_cooldown
+        not other_cat.status.lives_with(cat.status) or other_cat.birth_cooldown
     ):
         return
 

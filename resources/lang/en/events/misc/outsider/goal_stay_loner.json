@@ -1,0 +1,13 @@
+[
+    {
+        "event_id": "outsider_misc_goal_loner1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c turned down an offer from a pair of rogues to travel with them. {PRONOUN/m_c/subject/CAP} {VERB/m_c/like/likes} things the way they are."
+    }
+]

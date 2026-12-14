@@ -1,3 +1,4 @@
+import os
 import ujson
 import re
 from random import choice
@@ -205,6 +206,20 @@ def get_current_camp():
         camp_bg_base_dir = "resources/images/camp_bg"
 
     return camp_bg_base_dir, camp_nr
+
+
+def get_random_outsider_bg(group_folder: str, biome: str) -> str:
+    """
+    LG: Picks a random camp out of the given outsider background folder (rogue, loner, kittypet) for the biome
+    """
+    folder = f"resources/images/camp_bg/{group_folder}/{biome.lower()}"
+    camps = set()
+    if os.path.isdir(folder):
+        for file_name in os.listdir(folder):
+            found = re.search(r"_(camp\d+)_", file_name)
+            if found:
+                camps.add(found.group(1))
+    return choice(sorted(camps)) if camps else "camp1"
 
 
 def assign_new_bg(camp):

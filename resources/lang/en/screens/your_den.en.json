@@ -1,0 +1,62 @@
+{
+    "en": {
+        "help_tooltip": "This is where you decide what to do about your group and the outsiders around you. You can only make one decision each moon, and it happens at the next moonskip.",
+        "group": "Group",
+        "recruit": "Recruit",
+        "activities": "Activities",
+        "activities_tooltip": "Coming soon!",
+        "formed": {
+            "one": "Together for %{count} moon",
+            "many": "Together for %{count} moons"
+        },
+        "led_by": "Led by %{name}",
+        "led_by_you": "You lead them",
+        "members": {
+            "one": "%{count} cat",
+            "many": "%{count} cats"
+        },
+        "notice_default": "What will you do this moon?",
+        "notice_leave": "You plan to set off on your own.",
+        "notice_disband": "You plan to break up your group.",
+        "notice_join_rogue_group": "You plan to join the rogues.",
+        "notice_join_household": "You plan to move in with the housefolk.",
+        "notice_hunt": "You plan to hunt r_c down.",
+        "notice_drive": "You plan to drive r_c off.",
+        "notice_invite": "You plan to invite r_c to join you.",
+        "leave": "set off alone",
+        "leave_tooltip": "Leave your group and live as a loner.",
+        "disband": "break up group",
+        "disband_tooltip": "Everyone goes their own way. You and your family will live as loners.",
+        "join_rogue_group": "join the rogues",
+        "join_rogue_group_tooltip": "Join the rogues living nearby.",
+        "join_household": "move in",
+        "join_household_tooltip": "Move in with the housefolk who already keep cats.",
+        "cancel": "change my mind",
+        "go_to_camp": "spend days at camp",
+        "go_to_camp_tooltip": "Spend your days with the Clan, and go out with them.",
+        "stay_home": "spend days at home",
+        "stay_home_tooltip": "Spend your days at home with your housefolk.",
+        "hunt": "hunt down",
+        "hunt_tooltip": "Try to kill r_c.",
+        "drive": "drive off",
+        "drive_tooltip": "Try to chase r_c away for good.",
+        "invite": "invite",
+        "invite_tooltip": "Ask r_c to join you.",
+        "no_recruiting_household": "Your housefolk decide who lives here.",
+        "no_strays": "There are no strays around.",
+        "event_hunt_success": "You hunted r_c down. They won't be causing trouble for anyone again.",
+        "event_hunt_fail": "You tried to hunt r_c down, but they got away.",
+        "event_drive_success": "You chased r_c away, and they won't be coming back.",
+        "event_drive_fail": "You tried to chase r_c away, but they're still hanging around.",
+        "event_invite_success": "r_c accepted your offer and joined you.",
+        "event_invite_new_group": "r_c accepted your offer. The two of you are rogues now, watching each other's backs.",
+        "event_invite_fail": "r_c turned down your offer to join you.",
+        "event_disband": "You've broken up your group. Everyone has gone their own way.",
+        "event_joined_rogues": "You've fallen in with the rogues living nearby.",
+        "event_became_rogue": {
+            "one": "You and r_c have decided to stick together. You're rogues now.",
+            "many": "You've fallen in with r_c and another stray. You're rogues now."
+        },
+        "killed_history": "m_c was hunted down by a rogue."
+    }
+}

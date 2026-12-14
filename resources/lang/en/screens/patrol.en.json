@@ -30,6 +30,7 @@
         "met_first_encountered": "You have met %{cats}.",
         "met_encountered": "You have spoken with %{cats}.",
         "new_outsider": "%{cats} joined the Clan.",
+        "new_group_member": "%{cats} joined you.",
         "lost_cats": {
             "one": "%{cats} has been lost.",
             "many": "%{cats} have been lost."

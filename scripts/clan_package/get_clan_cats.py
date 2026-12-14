@@ -11,17 +11,21 @@ def get_alive_clan_queens(living_cats):
     living_kits = [
         cat
         for cat in living_cats
-        if cat.status.alive_in_player_clan and cat.status.rank.is_baby()
+        if cat.status.is_simulated
+        and (
+            cat.status.rank.is_baby()
+            or (cat.status.is_outsider and cat.age.is_baby())
+        )
     ]
 
     queen_dict = {}
     for cat in living_kits.copy():
         parents = cat.get_parents()
-        # Fetch parent object, only alive and not outside.
+        # Fetch parent object, only alive and living with the kit.
         parents = [
             cat.fetch_cat(i)
             for i in parents
-            if cat.fetch_cat(i) and cat.fetch_cat(i).status.alive_in_player_clan
+            if cat.fetch_cat(i) and cat.fetch_cat(i).status.lives_with(cat.status)
         ]
         if not parents:
             continue
@@ -90,6 +94,12 @@ def get_living_clan_cat_count(Cat):
     return count
 
 
+def _get_possible_group_cats(Cat, cat) -> list:
+    if cat.status.alive_in_player_clan:
+        return Cat.living_clan_cats()
+    return [c for c in Cat.all_cats.values() if c.status.lives_with(cat.status)]
+
+
 def get_cats_same_age(Cat, cat_to_match, age_range=10):
     """
     Look for all cats in the Clan and returns a list of cats which are in the same age range as the given cat.
@@ -98,8 +108,8 @@ def get_cats_same_age(Cat, cat_to_match, age_range=10):
     :param int age_range: The allowed age difference between the two cats, default 10
     """
     cats = []
-    for inter_cat in Cat.living_clan_cats():
-        if not inter_cat.status.alive_in_player_clan:
+    for inter_cat in _get_possible_group_cats(Cat, cat_to_match):
+        if not inter_cat.status.lives_with(cat_to_match.status):
             continue
         if inter_cat.ID == cat_to_match.ID:
             continue
@@ -129,8 +139,8 @@ def get_possible_mates(cat) -> Tuple[List["Cat"], List["Cat"]]:
     """
     possible_mates = []
     existing_romance_mates = []
-    for inter_cat in cat.living_clan_cats():
-        if not inter_cat.status.alive_in_player_clan:
+    for inter_cat in _get_possible_group_cats(type(cat), cat):
+        if not inter_cat.status.lives_with(cat.status):
             continue
         if inter_cat.ID == cat.ID:
             continue

@@ -8,6 +8,7 @@ import pygame_gui
 from scripts.cat.cats import Cat
 from scripts import events
 from scripts.events import EventInformation
+from scripts.events_module.event_information import get_event_group_ID
 from scripts.game_structure import image_cache, constants
 from scripts.game_structure.game.settings import game_setting_get
 from scripts.game_structure.game.switches import (
@@ -1128,10 +1129,12 @@ class EventsScreen(Screens):
         """
         Categorize events from game.cur_events_list into display categories for screen
         """
+        # LG: while your cat lives outside the Clan, they only see what happens in their own group
+        shown_events = [x for x in game.cur_events_list if self._is_event_shown(x)]
 
         self.all_events = [
             x
-            for x in game.cur_events_list
+            for x in shown_events
             if "interaction" not in x.types and "faith" not in x.types
         ]
 
@@ -1170,23 +1173,40 @@ class EventsScreen(Screens):
         # ----------------------------------------------------------------
 
         self.ceremony_events = [
-            x for x in game.cur_events_list if "ceremony" in x.types and x.text
+            x for x in shown_events if "ceremony" in x.types and x.text
         ]
         self.birth_death_events = [
-            x for x in game.cur_events_list if "birth_death" in x.types and x.text
+            x for x in shown_events if "birth_death" in x.types and x.text
         ]
         self.relation_events = [
-            x for x in game.cur_events_list if "relation" in x.types and x.text
+            x for x in shown_events if "relation" in x.types and x.text
         ]
-        self.health_events = [
-            x for x in game.cur_events_list if "health" in x.types and x.text
-        ]
-        self.other_clans_events = [
-            x for x in game.cur_events_list if "other_clans" in x.types
-        ]
-        self.misc_events = [
-            x for x in game.cur_events_list if "misc" in x.types and x.text
-        ]
+        self.health_events = [x for x in shown_events if "health" in x.types and x.text]
+        self.other_clans_events = [x for x in shown_events if "other_clans" in x.types]
+        self.misc_events = [x for x in shown_events if "misc" in x.types and x.text]
+
+    @staticmethod
+    def _is_event_shown(event: EventInformation) -> bool:
+        """
+        LG: Returns True if your cat would know about this event. While they're alive and outside the Clan, that's only
+        events from their own group or events involving one of its cats.
+        """
+        your_cat = game.clan.your_cat
+        if not your_cat or your_cat.dead or your_cat.status.alive_in_player_clan:
+            return True
+
+        your_group_ID = your_cat.status.group_ID
+        # a cat without a group is on their own
+        if not your_group_ID:
+            return your_cat.ID in event.cats_involved
+
+        if event.group_ID == your_group_ID:
+            return True
+        for cat_ID in event.cats_involved:
+            cat = Cat.fetch_cat(cat_ID)
+            if cat and get_event_group_ID(cat) == your_group_ID:
+                return True
+        return False
 
     def update_events_display(self, is_page_update=False):
         """
@@ -1478,7 +1498,9 @@ class EventsScreen(Screens):
         switch_set_value(Switch.saved_scroll_positions, {})
         switch_set_value(Switch.saved_page_positions, {})
 
-        if get_living_clan_cat_count(Cat) == 0:
+        # LG: the Clan dying out isn't game over while your cat is still alive outside it
+        your_cat = game.clan.your_cat
+        if get_living_clan_cat_count(Cat) == 0 and (not your_cat or your_cat.dead):
             GameOverWindow(GameScreen.EVENTS)
 
         self.update_display_events_lists()

@@ -22,6 +22,22 @@
         "blurb_newborn": "%{name} is a <b>newborn kitten</b>. All cats below the age of six moons are considered kits. Kits are prohibited from leaving camp in order to protect them from the dangers of the wild. Although they don't have any official duties in the Clan, they are expected to learn the legends and traditions of their Clan. They are protected by every cat in the Clan and always eat first. Kits usually take the suffix \"-kit\".",
         "blurb_queen": "%{name} is a <b>queen</b>. Permanent queens dedicate their lives to caring for and nurturing the kits of the Clan, ensuring their safety and early education. While most queens return to their warrior duties once their kits grow, permanent queens remain in the nursery, offering guidance to new parents and providing a steady presence for the Clan's young. ",
         "blurb_queen_app": "%{name} is a <b>queen's apprentice</b>. A queen's apprentice is trained under the guidance of a permanent queen to learn the intricacies of caring for and nurturing kits. These apprentices learn about the basic needs of kits, early Clan teachings, and the importance of the nursery environment. They assist in keeping the nursery safe and comfortable, mediating between kits, and ensuring their general wellbeing.",
-        "blurb_unknown": "%{name} has an unknown rank. I guess they want to make their own way in life!"
+        "blurb_unknown": "%{name} has an unknown rank. I guess they want to make their own way in life!",
+        "goal_find_clan": "find my Clan",
+        "goal_find_clan_tooltip": "Look for the way back to the Clan you came from.",
+        "goal_join_other_clan": "join another Clan",
+        "goal_join_other_clan_tooltip": "Coming later!",
+        "goal_become_rogue": "become a rogue",
+        "goal_become_rogue_tooltip": "Fall in with rogues, or gather some strays to survive with.",
+        "goal_stay_loner": "live alone",
+        "goal_stay_loner_tooltip": "Answer to no one but yourself.",
+        "goal_wander": "wander",
+        "goal_wander_tooltip": "See where your paws take you.",
+        "blurb_no_goal": "%{name} lives outside the Clans and hasn't settled on what comes next. Pick a <b>goal</b> to work towards.",
+        "blurb_goal_find_clan": "%{name} is searching for the way back to %{clan}. Every moon brings a chance of finding home, though a cat who was exiled will have to convince the Clan to let them back in.",
+        "blurb_goal_join_other_clan": "%{name} hopes another Clan will take them in.",
+        "blurb_goal_become_rogue": "%{name} wants to find others to survive with. Rogues look out for each other, and a cat on their own might fall in with some, or gather a few strays together.",
+        "blurb_goal_stay_loner": "%{name} is content to live alone, answering to no one.",
+        "blurb_goal_wander": "%{name} wants to roam the lands beyond the Clans, wherever their paws take them."
     }
 }

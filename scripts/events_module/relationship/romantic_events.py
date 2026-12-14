@@ -83,9 +83,11 @@ def _handle_moving_on(cat: Cat, disable_random: bool = False):
             continue
 
         # check if the mate has been gone for at least 4 moons
-        dead_or_gone = (
-            not mate.status.alive_in_player_clan and mate.status.moons_as >= 4
-        )
+        # LG: mates in the same group aren't gone. Outside the Clan, count from whoever left most recently
+        moons_apart = mate.status.moons_as
+        if not cat.status.alive_in_player_clan:
+            moons_apart = min(moons_apart, cat.status.moons_as)
+        dead_or_gone = not mate.status.lives_with(cat.status) and moons_apart >= 4
 
         # if cat is not grief_stricken, then we try to move on
         if "grief_stricken" not in cat.temporary_conditions and dead_or_gone:
@@ -202,7 +204,7 @@ def _check_if_breakup(cat_from: Cat, cat_to: Cat, disable_random: bool = False) 
     Returns True if the cats should break up
     """
     # Moving on, not breakups, occur when one mate is dead or outside.
-    if not cat_to.status.alive_in_player_clan:
+    if not cat_to.status.lives_with(cat_from.status):
         return False
 
     chance_number = _get_breakup_chance(cat_from, cat_to)
@@ -272,7 +274,7 @@ def _handle_new_mate_events(cat: Cat):
         Cat.fetch_cat(x)
         for x in cat.relationships
         if x not in cat.mate
-        and Cat.fetch_cat(x).status.alive_in_player_clan
+        and Cat.fetch_cat(x).status.lives_with(cat.status)
         and cat.is_potential_mate(Cat.fetch_cat(x))
     ]
     if not subset:
@@ -638,12 +640,12 @@ def _get_existing_mates(cat_from: Cat, cat_to: Cat) -> tuple[list[str], list[str
     existing_from_cat_mates = [
         mate
         for mate in cat_from.mate
-        if cat_from.fetch_cat(mate).status.alive_in_player_clan
+        if cat_from.fetch_cat(mate).status.lives_with(cat_from.status)
     ]
     existing_to_cat_mates = [
         mate
         for mate in cat_to.mate
-        if cat_to.fetch_cat(mate).status.alive_in_player_clan
+        if cat_to.fetch_cat(mate).status.lives_with(cat_to.status)
     ]
     return existing_from_cat_mates, existing_to_cat_mates
 

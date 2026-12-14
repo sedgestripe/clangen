@@ -1,0 +1,30 @@
+[
+    {
+        "event_id": "outsider_death_goal_wander1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "m_c's wandering took {PRONOUN/m_c/object} into mountains {PRONOUN/m_c/subject} didn't know, and a rockslide caught {PRONOUN/m_c/object} on the way through.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c was caught in a rockslide while wandering far from home."
+            }
+        ]
+    }
+]

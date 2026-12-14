@@ -9,8 +9,10 @@ import pygame_gui
 
 from scripts.cat import save_load
 from scripts.cat.cats import Cat
-from scripts.cat.enums import CatAge, CatRank, CatSocial, CatGroup
+from scripts.cat.enums import CatAge, CatRank, CatSocial, CatGroup, OUTSIDER_GROUP_IDS
 from scripts.cat.names import Name
+from scripts.cat.skills import CatSkills, SOCIAL_HIDDEN_SKILLS, SOCIAL_SKILL_GROUPS
+from scripts.lifegen_utility import get_random_outsider_bg
 from scripts.cat.status import Status
 from scripts.clan import Clan
 from scripts.clan_package.clan_names import get_possible_clan_names
@@ -54,7 +56,8 @@ class ClanInfo:
     deputy: Optional[Cat] = None
     medicine_cat: Optional[Cat] = None
     your_cat: Cat = None
-    social: CatSocial = (None,)
+    # LG: where your cat starts out, the Clan or one of the outsider groups
+    social: CatSocial = CatSocial.CLANCAT
     starting_members: list = field(default_factory=list)
     biome: str = "Forest"
     camp_bg: str = "camp1"
@@ -66,6 +69,10 @@ class ClanInfo:
     # LG
     starting_size: str = "small"
     clan_age: str = "new"
+    rogue_group_bg: str = "camp1"
+    loner_group_bg: str = "camp1"
+    household_bg: str = "camp1"
+    no_group_bg: str = "camp1"
 
     def clear(self):
         """
@@ -86,6 +93,11 @@ class ClanInfo:
 
         self.starting_size = "small"
         self.clan_age = "new"
+        self.rogue_group_bg = "camp1"
+        self.loner_group_bg = "camp1"
+        self.household_bg = "camp1"
+        self.no_group_bg = "camp1"
+        self.social = CatSocial.CLANCAT
 
     def clear_cats(self):
         self.leader = None
@@ -113,6 +125,11 @@ class ClanInfo:
 
         self.starting_size = saved_info["starting_size"]
         self.clan_age = saved_info["clan_age"]
+        self.rogue_group_bg = saved_info["rogue_group_bg"]
+        self.loner_group_bg = saved_info["loner_group_bg"]
+        self.household_bg = saved_info["household_bg"]
+        self.no_group_bg = saved_info["no_group_bg"]
+        self.social = saved_info["social"]
 
     def get_dict(self) -> dict:
         """
@@ -133,6 +150,11 @@ class ClanInfo:
             "cruel_cards": self.cruel_cards,
             "starting_size": self.starting_size,
             "clan_age": self.clan_age,
+            "rogue_group_bg": self.rogue_group_bg,
+            "loner_group_bg": self.loner_group_bg,
+            "household_bg": self.household_bg,
+            "no_group_bg": self.no_group_bg,
+            "social": self.social,
         }
 
     def no_cats_chosen(self) -> bool:
@@ -268,9 +290,23 @@ class MakeClanScreenBase(Screens):
         if _clan_name_exists(save_id):
             save_id = _generate_unique_clan_name(save_id)
 
+        # LG: where your cat starts out, and the outsider groups' backgrounds are picked at random for the biome
+        self.apply_origin()
+        self.clan_info.rogue_group_bg = get_random_outsider_bg(
+            "rogue", self.clan_info.biome
+        )
+        self.clan_info.loner_group_bg = get_random_outsider_bg(
+            "loner", self.clan_info.biome
+        )
+        self.clan_info.household_bg = get_random_outsider_bg(
+            "kittypet", self.clan_info.biome
+        )
+        clan_kwargs = self.clan_info.get_dict()
+        clan_kwargs.pop("social")
+
         game.clan = Clan(
             save_id=save_id,
-            **self.clan_info.get_dict(),
+            **clan_kwargs,
         )
         game.clan.create_clan(
             your_cat=self.clan_info.your_cat,
@@ -301,6 +337,28 @@ class MakeClanScreenBase(Screens):
         rebuild_top_menu_buttons()
 
         switch_set_value(Switch.possible_cats, [])
+
+    def apply_origin(self):
+        """
+        LG: Starts your cat out in the group they were picked to start in. Outsiders get their group's skills and know
+        their way of life, and they don't take a Clan suffix.
+        """
+        social = self.clan_info.social
+        your_cat = self.clan_info.your_cat
+        if social == CatSocial.CLANCAT or not your_cat:
+            return
+
+        rank = CatRank(social)
+        your_cat.status.init_your_cat_status(
+            rank=rank, group_ID=OUTSIDER_GROUP_IDS[social]
+        )
+        your_cat.skills = CatSkills.generate_new_catskills(
+            rank,
+            your_cat.age,
+            hidden_skill=SOCIAL_HIDDEN_SKILLS[social],
+            cat_group=SOCIAL_SKILL_GROUPS[social],
+        )
+        your_cat.name.suffix = ""
 
     def random_biome_selection(self):
         # Select a random biome and background
@@ -380,7 +438,8 @@ class MakeClanScreenBase(Screens):
         )
 
     def get_camp_bg(self, src=None):
-        camp_num = self.clan_info.camp_bg[-1]
+        # LG: the whole number, so camp10 isn't read as camp 0
+        camp_num = self.clan_info.camp_bg.replace("camp", "")
         if src is None:
             src = pygame.image.load(self.get_camp_art_path(camp_num)).convert_alpha()
 

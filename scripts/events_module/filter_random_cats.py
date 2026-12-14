@@ -7,6 +7,7 @@ from scripts.cat.enums import CatGroup, CatAge
 from scripts.cat.cats import Cat, BACKSTORIES
 from scripts.lifegen_utility import get_cluster
 from scripts.clan_package.settings import get_clan_setting
+from scripts.clan_package.outside_groups import is_your_cat_at_camp
 from scripts.cat_relations.inheritance import Inheritance
 
 # pylint: disable=consider-using-dict-items
@@ -95,8 +96,14 @@ def _validate_cat(abbrev, cat_block, possible_cats, your_cat, the_cat):
             continue
         if not __filter_rank(cat_block[abbrev], cat):
             continue
+        if not __filter_social(cat_block[abbrev], cat):
+            continue
 
-        if not __filter_group(cat_block[abbrev], cat, your_cat):
+        # LG: t_c is always the cat being talked to, so they're only checked against a group the block asks for.
+        # That lets your cat talk to Clan cats at the border without every line needing a group.
+        if (abbrev != "t_c" or "group" in cat_block[abbrev]) and not __filter_group(
+            cat_block[abbrev], cat, your_cat
+        ):
             continue
         if not __filter_standing(cat_block[abbrev], cat, your_cat):
             continue
@@ -187,7 +194,11 @@ def __filter_group(abbrev_block, cat, your_cat):
         ):
             return False
     else:
-        ref_group = CatGroup.PLAYER_CLAN if your_cat.dead else your_cat.status.group
+        # LG: a daylight warrior at camp is with the Clan for the day
+        if your_cat.dead or is_your_cat_at_camp():
+            ref_group = CatGroup.PLAYER_CLAN
+        else:
+            ref_group = your_cat.status.group
         if "residence" not in abbrev_block and cat.status.group != ref_group:
             return False
     return True
@@ -200,25 +211,34 @@ def __filter_standing(abbrev_block, cat, your_cat):
             return False
         return True
 
-    standing_found = False
     ref_group_id = (
         CatGroup.PLAYER_CLAN_ID if your_cat.dead else your_cat.status.group_ID
     )
+    # LG: being lost, exiled, shunned or a daylight warrior is always about the Clan, even while your cat lives
+    # somewhere else
     standing_dict = {
         "member": cat.status.is_member(ref_group_id),
-        "lost": cat.status.is_lost(ref_group_id),
-        "exiled": cat.status.is_exiled(ref_group_id),
-        "shunned": cat.status.is_shunned(ref_group_id),
-        "daylight": cat.status.is_daylight_warrior(ref_group_id),
+        "lost": cat.status.is_lost(CatGroup.PLAYER_CLAN_ID),
+        "exiled": cat.status.is_exiled(CatGroup.PLAYER_CLAN_ID),
+        "shunned": cat.status.is_shunned(CatGroup.PLAYER_CLAN_ID),
+        "daylight": cat.status.is_daylight_warrior(CatGroup.PLAYER_CLAN_ID),
         "forgiven": cat.status.is_forgiven(),
         "near": cat.status.is_near(ref_group_id),
         "outsider": cat.status.is_outsider,
     }
-    for tag in abbrev_block["standing"]:
-        if tag in standing_dict and standing_dict[tag]:
-            standing_found = True
-            break
-    if not standing_found:
+    # LG: not_ or - rules a standing out, so friendly lines can skip exiled or shunned cats
+    excluded = [
+        tag.removeprefix("not_").removeprefix("-")
+        for tag in abbrev_block["standing"]
+        if tag.startswith(("not_", "-"))
+    ]
+    if any(standing_dict.get(tag) for tag in excluded):
+        return False
+
+    wanted = [
+        tag for tag in abbrev_block["standing"] if not tag.startswith(("not_", "-"))
+    ]
+    if wanted and not any(standing_dict.get(tag) for tag in wanted):
         return False
 
     return True
@@ -304,6 +324,22 @@ def __filter_rank(abbrev_block, cat):
     if ranks and "any" not in ranks:
         if cat.status.rank not in ranks and cat.status.rank.replace(" ", "_") not in ranks:
             return False
+    return True
+
+
+def __filter_social(abbrev_block, cat):
+    """
+    LG: Filters by the cat's social category: clancat, kittypet, loner or rogue. Use not_ or - to exclude one.
+    """
+    if "social" not in abbrev_block:
+        return True
+    social = cat.status.social
+    if f"not_{social}" in abbrev_block["social"] or f"-{social}" in abbrev_block["social"]:
+        return False
+
+    socials = [s for s in abbrev_block["social"] if not s.startswith(("not_", "-"))]
+    if socials and "any" not in socials and social not in socials:
+        return False
     return True
 
 

@@ -1,0 +1,42 @@
+[
+    {
+        "event_id": "outsider_injury_goal_rogue1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c tried to prove {PRONOUN/m_c/self} tough enough to run with rogues by picking a fight with one. {PRONOUN/m_c/subject/CAP} lost.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "cat_bite",
+                    "claw_wound"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c was scarred picking a fight with a rogue.",
+                "death": "m_c died after picking a fight with a rogue."
+            }
+        ]
+    }
+]

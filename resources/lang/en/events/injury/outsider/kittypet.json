@@ -1,0 +1,121 @@
+[
+    {
+        "event_id": "outsider_injury_kittypet_food1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c stole a bite of {PRONOUN/m_c/poss} housefolk's food and regretted it for the rest of the day.",
+        "m_c": {
+            "age": [
+                "kitten",
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "stomachache"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c got a scar from eating Twoleg food.",
+                "death": "m_c died after eating Twoleg food."
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_injury_kittypet_dog1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "A neighbor's dog chased m_c up a tree, and {PRONOUN/m_c/subject} scraped {PRONOUN/m_c/self} raw climbing back down.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "scrapes",
+                    "bruises"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c got a scar escaping a dog.",
+                "death": "m_c died after a dog chased {PRONOUN/m_c/object} up a tree."
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_injury_kittypet_burn1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "m_c jumped onto a hot surface in the Twoleg nest and burned {PRONOUN/m_c/poss} pads.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "burn"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c was scarred by a burn from a Twoleg nest.",
+                "death": "m_c died from a burn."
+            }
+        ]
+    }
+]

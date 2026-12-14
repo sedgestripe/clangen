@@ -31,6 +31,16 @@ class Dialogue:
         # selection weight for each dialogue key
         self.dialogue_weights = {}
 
+    def is_border_talk(self) -> bool:
+        """
+        LG: Returns True if your cat lives outside the Clan and is talking to a living Clan cat
+        """
+        return (
+            not self.you.dead
+            and self.you.status.is_outsider
+            and self.cat.status.alive_in_player_clan
+        )
+
     def load_texts(self):
         """
         Loads dialogue depending on rank, group, age
@@ -45,6 +55,11 @@ class Dialogue:
             possible_texts.update(load_lang_resource(f"{resource_dir}/insults.json"))
         elif switch_get_value(Switch.talk_category) == "flirt":
             possible_texts.update(load_lang_resource(f"{resource_dir}/flirt.json"))
+        elif self.is_border_talk():
+            possible_texts.update(load_lang_resource(f"{resource_dir}/border.json"))
+            possible_texts.update(
+                load_lang_resource(f"{resource_dir}/{self.you.status.social}.json")
+            )
         else:
             possible_texts.update(
                 load_lang_resource(
@@ -104,6 +119,10 @@ class Dialogue:
                                 f"{resource_dir}/focuses/april_fools.json"
                             )
                         )
+            if self.you.status.is_outsider and not self.you.dead:
+                possible_texts.update(
+                    load_lang_resource(f"{resource_dir}/{self.you.status.social}.json")
+                )
 
         # uncomment below to limit dialogue range
         # this can cut down on dialogue delay, but also cause some meow errors

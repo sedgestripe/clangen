@@ -1,0 +1,81 @@
+[
+    {
+        "event_id": "outsider_injury_exiled_infection1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "With no medicine cat to tend to {PRONOUN/m_c/object}, a small scratch m_c got while hunting turned infected.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "infection"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c was scarred by an infected wound.",
+                "death": "m_c died from an infected wound with no medicine cat to treat it."
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_injury_exiled_border1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c wandered too close to c_n's border, and a patrol drove {PRONOUN/m_c/object} off with claws unsheathed.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "claw_wound",
+                    "scrapes"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c was scarred by c_n's border patrol.",
+                "death": "m_c died from wounds c_n's border patrol gave {PRONOUN/m_c/object}."
+            }
+        ]
+    }
+]

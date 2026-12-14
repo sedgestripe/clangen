@@ -17,6 +17,7 @@ from scripts.ui.icon import Icon
 from scripts.ui.scale import ui_scale, ui_scale_dimensions
 from scripts.ui.theme import get_text_box_theme
 from scripts.cat.cats import Cat
+from scripts.cat.enums import CatSocial
 from scripts.cat.names import Name
 
 
@@ -77,8 +78,9 @@ class ChooseYourNameScreen(MakeClanScreenBase):
         self.elements["name_entry"].set_forbidden_characters("forbidden_file_path")
         self.elements["name_entry"].set_text_length_limit(15)
 
+        # LG: outsiders go by their prefix alone
         self.elements["suffix"] = pygame_gui.elements.UITextBox(
-            "kit",
+            "kit" if self.clan_info.social == CatSocial.CLANCAT else "",
             ui_scale(pygame.Rect((470, 400), (100, 29))),
             object_id=get_text_box_theme("#text_box_30"),
             manager=MANAGER,
@@ -106,6 +108,13 @@ class ChooseYourNameScreen(MakeClanScreenBase):
             game.clan.your_cat = self.clan_info.your_cat
             game.clan.your_cat.moons = -1
             switch_set_value(Switch.possible_cats, [])
+            # LG: a new life can start outside the Clan too
+            self.apply_origin()
+            group = game.clan.outside_groups.get(
+                game.clan.your_cat.status.group_ID
+            )
+            if group and len(group.members) <= 1:
+                group.start()
 
     def update_buttons(self):
         if self.elements["name_entry"].get_text().strip():

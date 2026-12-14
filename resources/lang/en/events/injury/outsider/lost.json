@@ -1,0 +1,80 @@
+[
+    {
+        "event_id": "outsider_injury_lost_river1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c tried to cross a river {PRONOUN/m_c/subject} didn't know, hoping it would lead back to c_n, and was nearly swept away.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "water_in_lungs"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c got a scar crossing a river.",
+                "death": "m_c drowned crossing a river while lost."
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_injury_lost_pads1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "Days of wandering left m_c's pads raw and cracked.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "cracked_pads"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c's pads were scarred from walking while lost.",
+                "death": "m_c died from injuries {PRONOUN/m_c/subject} got while lost."
+            }
+        ]
+    }
+]

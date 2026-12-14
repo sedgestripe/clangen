@@ -19,7 +19,8 @@ from .Screens import Screens
 from .enums import GameScreen
 from ..game_structure.game.settings import game_setting_get
 from ..game_structure.game.switches import switch_set_value, switch_get_value, Switch
-from ..cat.enums import CatRank
+from ..cat.enums import CatRank, CatGroup
+from ..clan_package.outside_groups import YOUR_CAT_GOALS
 from ..game_structure.screen_settings import MANAGER
 from ..ui.generate_box import BoxStyles, get_box
 from ..ui.generate_button import get_button_dict, ButtonStyles
@@ -33,6 +34,7 @@ class RoleScreen(Screens):
     the_cat: "Cat" = None
     selected_cat_elements = {}
     buttons = {}
+    goal_buttons = {}
     next_cat = None
     previous_cat = None
 
@@ -54,6 +56,15 @@ class RoleScreen(Screens):
                     self.update_selected_cat()
                 else:
                     print("invalid previous cat", self.previous_cat)
+            # LG: goals aren't Clan roles, so cruel season doesn't lock them
+            # decide how to merge ruel season
+            elif event.ui_element in self.goal_buttons.values():
+                game.clan.your_cat_goal = next(
+                    goal
+                    for goal, button in self.goal_buttons.items()
+                    if button == event.ui_element
+                )
+                self.update_selected_cat()
             #
             #
             #   ANYTHING BELOW HERE WILL NOT TRIGGER IF CRUEL SEASON DISABLES ROLE SWITCHING
@@ -264,7 +275,72 @@ class RoleScreen(Screens):
             text_layer_object_id="@buttonstyles_ladder_multiline",
         )
 
+        # LG: what your cat can work towards while they live outside the Clan
+        self.goal_buttons = {}
+        for i, goal in enumerate(YOUR_CAT_GOALS):
+            self.goal_buttons[goal] = UISurfaceImageButton(
+                ui_scale(pygame.Rect((48 + i * 141, 0), (136, 36))),
+                f"screens.role.goal_{goal}",
+                get_button_dict(ButtonStyles.LADDER_MIDDLE, (136, 36)),
+                object_id="@buttonstyles_ladder_middle",
+                anchors={"top_target": self.bar},
+                tool_tip_text=f"screens.role.goal_{goal}_tooltip",
+            )
+            self.goal_buttons[goal].hide()
+
         self.update_selected_cat()
+
+    def is_your_cat_outside(self) -> bool:
+        """
+        LG: Returns True if the selected cat is your cat, alive and living outside the Clan
+        """
+        return (
+            self.the_cat == game.clan.your_cat
+            and not self.the_cat.dead
+            and not self.the_cat.status.alive_in_player_clan
+        )
+
+    def get_role_buttons(self) -> list:
+        return [
+            self.promote_leader,
+            self.promote_deputy,
+            self.switch_warrior,
+            self.retire,
+            self.switch_med_cat,
+            self.switch_mediator,
+            self.switch_queen,
+            self.switch_warrior_app,
+            self.switch_med_app,
+            self.switch_mediator_app,
+            self.switch_queen_app,
+        ]
+
+    def update_goal_buttons(self):
+        """
+        LG: Shows the goals your cat can pick, with their current goal disabled
+        """
+        your_cat = self.the_cat
+        for goal, button in self.goal_buttons.items():
+            button.show()
+            if goal == "find_clan":
+                # you can only find your way back to a Clan you've lived in
+                available = CatGroup.PLAYER_CLAN_ID in your_cat.status.all_groups
+            elif goal == "join_other_clan":
+                # joining another Clan comes later
+                available = False
+            elif goal == "become_rogue":
+                available = your_cat.status.group_ID != CatGroup.ROGUE_GROUP_ID
+            else:
+                available = True
+
+            if (
+                not available
+                or game.clan.your_cat_goal == goal
+                or your_cat.age.is_baby()
+            ):
+                button.disable()
+            else:
+                button.enable()
 
     def update_selected_cat(self):
         for ele in self.selected_cat_elements:
@@ -384,6 +460,17 @@ class RoleScreen(Screens):
 
     def update_disabled_buttons(self):
         self.update_previous_next_cat_buttons()
+
+        # LG: your cat picks a goal instead of a role while they live outside the Clan
+        if self.is_your_cat_outside():
+            for button in self.get_role_buttons():
+                button.hide()
+            self.update_goal_buttons()
+            return
+        for button in self.get_role_buttons():
+            button.show()
+        for button in self.goal_buttons.values():
+            button.hide()
 
         if game.clan.leader:
             leader_invalid = not game.clan.leader.status.alive_in_player_clan
@@ -612,7 +699,13 @@ class RoleScreen(Screens):
             self.switch_queen_app.disable()
 
     def get_role_blurb(self):
-        if self.the_cat.status.rank == CatRank.WARRIOR:
+        # LG
+        if self.is_your_cat_outside():
+            if game.clan.your_cat_goal:
+                output = f"screens.role.blurb_goal_{game.clan.your_cat_goal}"
+            else:
+                output = "screens.role.blurb_no_goal"
+        elif self.the_cat.status.rank == CatRank.WARRIOR:
             output = "screens.role.blurb_warrior"
         elif self.the_cat.status.is_leader:
             output = "screens.role.blurb_leader"
@@ -678,6 +771,9 @@ class RoleScreen(Screens):
         del self.switch_mediator_app
         self.blurb_background.kill()
         del self.blurb_background
+        for button in self.goal_buttons.values():
+            button.kill()
+        self.goal_buttons = {}
 
         for ele in self.selected_cat_elements:
             self.selected_cat_elements[ele].kill()

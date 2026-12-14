@@ -55,7 +55,7 @@ class TestCatFactory(NewCatFactory):
         return 0
 
     @classmethod
-    def _get_random_skills_dict(cls, rank, age):
+    def _get_random_skills_dict(cls, rank, age, status=None):
         return CatSkills(
             primary_path=SkillPath.OMEN,
             primary_points=0,

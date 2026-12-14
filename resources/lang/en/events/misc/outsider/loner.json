@@ -1,0 +1,35 @@
+[
+    {
+        "event_id": "outsider_misc_loner_den1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c found a dry, hidden hollow and made it {PRONOUN/m_c/poss} new den."
+    },
+    {
+        "event_id": "outsider_misc_loner_news1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c traded news with a passing loner, who said the prey was running better past the Twolegplace."
+    },
+    {
+        "event_id": "outsider_misc_loner_stars1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c spent the evening watching the stars alone, wondering if anyone up there was watching back."
+    }
+]

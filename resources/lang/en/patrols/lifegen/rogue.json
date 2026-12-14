@@ -1,0 +1,180 @@
+[
+    {
+        "event_id": "life_rogue_barn1",
+        "types": [
+            "lifegen"
+        ],
+        "frequency": 4,
+        "required_cat_types": {
+            "patrol_cats": [
+                1,
+                1
+            ]
+        },
+        "chance_of_success": 50,
+        "patrol_art": "hunt_general_intro",
+        "intro_strings": [
+            "The Twoleg barn on the hill is crawling with mice, and the farm dog is asleep in the sun."
+        ],
+        "decline_strings": [
+            "That dog has sharp teeth. You'll find prey somewhere safer."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "You slip in through a gap in the boards and come out with a mouse in your jaws. The dog doesn't even twitch."
+                ],
+                "exp_gained": 10,
+                "supply": [
+                    {
+                        "type": "freshkill",
+                        "adjust": "increase_small"
+                    }
+                ]
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "You move through the barn like a shadow, and by the time you leave you've caught more mice than you can carry at once."
+                ],
+                "exp_gained": 10,
+                "involved_cats": {
+                    "s_c0": {
+                        "prior_abbreviation": [
+                            "p_l"
+                        ],
+                        "stat": {
+                            "skill": [
+                                "STEALTH,1",
+                                "HUNTER,1"
+                            ]
+                        }
+                    }
+                },
+                "supply": [
+                    {
+                        "type": "freshkill",
+                        "adjust": "increase_medium"
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "A board creaks under your paw. The dog wakes up barking and chases you halfway down the hill."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    },
+    {
+        "event_id": "life_rogue_border1",
+        "types": [
+            "lifegen"
+        ],
+        "frequency": 4,
+        "required_cat_types": {
+            "patrol_cats": [
+                1,
+                1
+            ]
+        },
+        "chance_of_success": 50,
+        "patrol_art": "bord_general_intro",
+        "intro_strings": [
+            "You catch the scent of strange rogues near the edge of your group's territory."
+        ],
+        "decline_strings": [
+            "It's probably nothing. You leave it alone."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "You follow the scent until it fades, then mark the boundary twice as strongly. Whoever they are, they'll get the message."
+                ],
+                "exp_gained": 10
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "You track the strangers to a ditch and make sure they see you watching. They leave without a fight."
+                ],
+                "exp_gained": 10,
+                "involved_cats": {
+                    "s_c0": {
+                        "prior_abbreviation": [
+                            "p_l"
+                        ],
+                        "stat": {
+                            "skill": [
+                                "FIGHTER,1",
+                                "GUARDIAN,1"
+                            ]
+                        }
+                    }
+                }
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "The trail goes cold in the rain. You'll have to keep your ears pricked for a while."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    },
+    {
+        "event_id": "life_rogue_groupmate1",
+        "types": [
+            "lifegen"
+        ],
+        "frequency": 4,
+        "required_cat_types": {
+            "patrol_cats": [
+                1,
+                1
+            ]
+        },
+        "random_cats": {
+            "r_c:0": {}
+        },
+        "chance_of_success": 50,
+        "patrol_art": "hunt_general_intro",
+        "intro_strings": [
+            "r_c:0 wants to show you a hunting spot {PRONOUN/r_c:0/subject} found behind the Twoleg nests."
+        ],
+        "decline_strings": [
+            "You tell r_c:0 you'll check it out another time."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "r_c:0 leads you to a heap of Twoleg rubbish crawling with rats. Between the two of you, you bring back plenty."
+                ],
+                "exp_gained": 10,
+                "supply": [
+                    {
+                        "type": "freshkill",
+                        "adjust": "increase_small"
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "By the time you get there, a Twoleg has cleared the rubbish away. r_c:0 looks embarrassed."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    }
+]

@@ -58,3 +58,4 @@ class GameScreen(StrEnum):
     NAME_KITS = "name_kits_screen"
     QUEEN = "queen_screen"
     TALK = "talk_screen"
+    YOUR_DEN = "your_den_screen"

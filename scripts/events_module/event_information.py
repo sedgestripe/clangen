@@ -17,6 +17,7 @@ class EventInformation:
         ] = None,
         cats_involved: list | tuple = None,
         cat_dict: dict = None,
+        group_ID: str = None,
     ):
         """
         :param text: The event text.
@@ -25,6 +26,7 @@ class EventInformation:
         :param cats_involved: list or tuples of the IDs of cats involved in the event
         :param cat_dict: dict suitable for event_text_adjust containing the cat's text abbreviation as the key and the
         cat object as the value
+        :param group_ID: LG: the ID of the group this event happened in. If not given, it's the main cat's group
         """
 
         self.text = text
@@ -50,6 +52,23 @@ class EventInformation:
         if self.cat_dict and self.cats_involved == []:
             self.cats_involved = [cat.ID for cat in self.cat_dict.values()]
 
+        # LG
+        self.group_ID = group_ID if group_ID else self._find_main_cat_group_ID()
+
+    def _find_main_cat_group_ID(self):
+        """
+        LG: Finds the group the main cat lives in, or last lived in if they've died. The main cat is m_c if there is
+        one, otherwise the first involved cat.
+        """
+        main_cat = self.cat_dict.get("m_c")
+        if not main_cat and self.cats_involved:
+            from scripts.cat.cats import Cat
+
+            main_cat = Cat.fetch_cat(self.cats_involved[0])
+        if not main_cat:
+            return None
+        return get_event_group_ID(main_cat)
+
     def to_dict(self):
         """
         Convert EventInformation to dictionary.
@@ -64,6 +83,7 @@ class EventInformation:
             "types": self.types,
             "cats_involved": self.cats_involved,
             "cat_dict": cat_dict,
+            "group_ID": self.group_ID,
         }
 
     @staticmethod
@@ -89,7 +109,17 @@ class EventInformation:
             types=info_dict.get("types", None),
             cats_involved=info_dict.get("cats_involved", None),
             cat_dict=cat_dict,
+            group_ID=info_dict.get("group_ID", None),
         )
 
     def __eq__(self, obj):
         return self.text == obj.text
+
+
+def get_event_group_ID(cat: "Cat"):
+    """
+    LG: Returns the ID of the group a cat's events belong to. Dead cats use the last group they lived in.
+    """
+    if cat.dead:
+        return cat.status.get_last_living_group()
+    return cat.status.group_ID

@@ -66,7 +66,7 @@ def _trigger_random_cat_event(
         c
         for c in Cat.all_cats.values()
         if c.ID != cat.ID
-        and c.status.alive_in_player_clan
+        and c.status.lives_with(cat.status)
         and c.age != CatAge.NEWBORN
         and c not in excluded_cats
     ]
@@ -142,7 +142,7 @@ def _trigger_romantic_event(cat: Cat):
         cat_to_choose_from = [
             cat.all_cats[mate_id]
             for mate_id in cat.mate
-            if cat.all_cats[mate_id].status.alive_in_player_clan
+            if cat.all_cats[mate_id].status.lives_with(cat.status)
         ]
 
     if not cat_to_choose_from:
@@ -221,7 +221,7 @@ def _trigger_group_event(cat: Cat):
     possible_interaction_cats = [
         c
         for c in Cat.all_cats_list
-        if c.status.alive_in_player_clan
+        if c.status.lives_with(cat.status)
         and not c.status.rank == CatRank.NEWBORN
         and c != cat
         and can_trigger_events(cat)

@@ -1226,6 +1226,9 @@ dev_tools = false
   # the same, but for healthy apprentices
   auto_apprentice_prey = [1,3]
 
+  # LG: how much of a Clan cat's auto_catch each cat in y_c's outside group brings in since they don't hunt in patrls
+  outsider_catch_modifier = 0.85
+
 
   # the baseline of prey amount caught on patrol will be a warrior's prey_requirement plus this value
   additional_prey = 1
@@ -1269,6 +1272,9 @@ dev_tools = false
           "queen",
           "queen's apprentice",
           "warrior",
+          "kittypet",
+          "loner",
+          "rogue",
           "mediator",
           "deputy",
           "leader"
@@ -1403,6 +1409,21 @@ dev_tools = false
     debug_ensure_focus = ""
     debug_ensure_dialogue = ""
     debug_dialogue_override_filtering = false
+
+  # LG: chances out of 100 for your cat's decisions about ousiders in their den
+  [lifegen.your_den]
+    hunt_chance = 50
+    drive_chance = 70
+    invite_chance = 50
+
+  # LG: chances out of 100 each moon for your cat to reach goal while living outside the Clan
+  # stay_loner and wander don't do anything yet
+  [lifegen.your_cat_goals]
+    find_clan_chance = 15
+    join_other_clan_chance = 0
+    become_rogue_chance = 20
+    stay_loner_chance = 0
+    wander_chance = 0
 
   [lifegen.shunned_cat]
     max_forgiven_moons = 10

@@ -1,0 +1,42 @@
+[
+    {
+        "event_id": "outsider_injury_goal_otherclan1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "A border patrol caught m_c sniffing around their territory and sent {PRONOUN/m_c/object} off with a few scratches.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "claw_wound",
+                    "scrapes"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c was scarred by another Clan's border patrol.",
+                "death": "m_c died from wounds another Clan's border patrol gave {PRONOUN/m_c/object}."
+            }
+        ]
+    }
+]

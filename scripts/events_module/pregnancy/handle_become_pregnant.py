@@ -17,8 +17,9 @@ from scripts.game_structure import game
 
 def handle_zero_moon_pregnant(cat: Cat, other_cat: Optional[Cat] = None):
     """Handles if the cat is zero moons pregnant."""
+    # both parents have to be living in the same group maybe change ltr
     if other_cat and (
-        not other_cat.status.alive_in_player_clan or other_cat.birth_cooldown
+        not other_cat.status.lives_with(cat.status) or other_cat.birth_cooldown
     ):
         return
 
@@ -69,7 +70,7 @@ def _handle_pregnancy_notice(pregnant_cat, second_parent):
     amab_mate = []
     for mate_id in pregnant_cat.mate:
         mate_cat = Cat.fetch_cat(mate_id)
-        if not mate_cat or not mate_cat.status.alive_in_player_clan:
+        if not mate_cat or not mate_cat.status.lives_with(pregnant_cat.status):
             continue
         mate.append(mate_cat)
 

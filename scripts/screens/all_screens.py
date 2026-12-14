@@ -36,6 +36,7 @@ from .SwitchClanScreen import SwitchClanScreen
 from .WarriorDenScreen import WarriorDenScreen
 from .GiftScreen import GiftScreen
 from .ElderStoryScreen import ElderStoryScreen
+from .YourDenScreen import YourDenScreen
 from .enums import GameScreen
 from .make_clan_screens.ChooseCampScreen import ChooseCampScreen
 from .make_clan_screens.ChooseCardsScreen import ChooseCardsScreen
@@ -119,6 +120,7 @@ def rebuild_all_screens():
         GameScreen.ACHIEVEMENTS: AchievementScreen,
         GameScreen.ELDER_STORY: ElderStoryScreen,
         GameScreen.QUEEN: QueenScreen,
+        GameScreen.YOUR_DEN: YourDenScreen,
     }
 
     for enum, classobj in enum_to_class.items():

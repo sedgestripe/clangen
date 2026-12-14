@@ -1,0 +1,27 @@
+[
+    {
+        "event_id": "outsider_new_cat_goal_loner1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c shared a meal with a loner named n_c:0. It was nice, but m_c was glad to have {PRONOUN/m_c/poss} den to {PRONOUN/m_c/self} again afterward.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "meeting",
+                "loner"
+            ]
+        ]
+    }
+]

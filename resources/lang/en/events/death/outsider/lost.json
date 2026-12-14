@@ -1,0 +1,30 @@
+[
+    {
+        "event_id": "outsider_death_lost_ledge1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "m_c was still trying to find {PRONOUN/m_c/poss} way back to c_n when {PRONOUN/m_c/subject} slipped from a rocky ledge in land {PRONOUN/m_c/subject} didn't know.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c died far from home, still trying to find {PRONOUN/m_c/poss} way back."
+            }
+        ]
+    }
+]

@@ -1,0 +1,41 @@
+[
+    {
+        "event_id": "outsider_injury_goal_loner1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "m_c wrenched a leg climbing after a squirrel, with nobody around to help {PRONOUN/m_c/object} home.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "sprain"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c got a scar climbing after a squirrel.",
+                "death": "m_c died after a fall from a tree."
+            }
+        ]
+    }
+]

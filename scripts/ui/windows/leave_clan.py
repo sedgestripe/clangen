@@ -7,8 +7,10 @@ import pygame_gui
 
 from scripts.cat.cats import Cat
 from scripts.cat.enums import CatSocial, CatGroup
-from scripts.cat.microservices.add_to_clan import add_to_clan, add_dependents_to_clan
+from scripts.cat.microservices.add_to_clan import move_to_group
+from scripts.clan_package.settings import set_clan_setting
 from scripts.game_structure import game
+from scripts.game_structure.game.switches import Switch, switch_set_value
 from scripts.game_structure.screen_settings import MANAGER
 from scripts.ui.elements.checkbox import UICheckbox
 from scripts.ui.elements.image_button import UIImageButton
@@ -25,11 +27,24 @@ class LeaveClanWindow(GameWindow):
     """This window allows the user to send the selected cat away from the Clan"""
 
     def __init__(self, cat: Cat):
-        # LG
-        # adjusting height based on additional clans
-        height = 370
-        for clan in game.clan.all_other_clans:
-            height += 31
+        # LG edits: changes these items to lists to add group IDs
+        # your cat can only head out into the outsider groups for now, coming home is their goal to work towards
+        social_list = [
+            (CatSocial.LONER, CatGroup.LONER_GROUP_ID, "Loner group"),
+            (CatSocial.ROGUE, CatGroup.ROGUE_GROUP_ID, "Rogue group"),
+            (CatSocial.KITTYPET, CatGroup.HOUSEHOLD_ID, "Twolegplace"),
+        ]
+        if cat != game.clan.your_cat:
+            social_list.insert(
+                0, (CatSocial.CLANCAT, CatGroup.PLAYER_CLAN_ID, game.clan.name)
+            )
+            for other_clan in game.clan.all_other_clans:
+                social_list.append(
+                    (CatSocial.CLANCAT, other_clan.group_ID, other_clan.name)
+                )
+
+        # adjusting height based on how many groups there are
+        height = 370 + 31 * (len(social_list) - 4)
         # ---
         super().__init__(
             ui_scale(pygame.Rect((225, 130), (350, height))),
@@ -51,17 +66,6 @@ class LeaveClanWindow(GameWindow):
         )
 
         prev_element = self.heading
-        # LG edits: changes these items to lists to add group IDs
-        social_list = [
-            (CatSocial.CLANCAT, CatGroup.PLAYER_CLAN_ID, (game.clan.name + "Clan")),
-            (CatSocial.LONER, CatGroup.LONER_GROUP_ID, "Loner group"),
-            (CatSocial.ROGUE, CatGroup.ROGUE_GROUP_ID, "Rogue group"),
-            (CatSocial.KITTYPET, CatGroup.HOUSEHOLD_ID, "Twolegplace"),
-        ]
-        for other_clan in game.clan.all_other_clans:
-            social_list.append(
-                (CatSocial.CLANCAT, other_clan.group_ID, (other_clan.name + "Clan"))
-            )
 
         for social in social_list:
             self.checkboxes[social] = UICheckbox(
@@ -101,14 +105,15 @@ class LeaveClanWindow(GameWindow):
             anchors={"centerx": "centerx"},
         )
         self.error = pygame_gui.elements.UITextBox(
-            "You can't join new groups yet!",
-            ui_scale(pygame.Rect((0, height - 90), (400, -1))),
+            "windows.leave_too_young",
+            ui_scale(pygame.Rect((0, height - 90), (300, -1))),
             object_id="#text_box_30_horizcenter",
             manager=MANAGER,
             container=self,
             anchors={"centerx": "centerx"},
         )
-        if cat == game.clan.your_cat:
+        # your cat can't strike out on their own as a kit
+        if cat == game.clan.your_cat and cat.age.is_baby():
             self.done_button.disable()
             self.error.show()
         else:
@@ -119,23 +124,15 @@ class LeaveClanWindow(GameWindow):
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:
             if event.ui_element == self.done_button:
                 # LG edits
-                if self.new_group_ID in (
-                    CatGroup.ROGUE_GROUP_ID,
-                    CatGroup.LONER_GROUP,
-                    CatGroup.HOUSEHOLD_ID,
-                ):
-                    # this cat is becoming a member of an outsider group
-                    self.the_cat.leave_clan(
-                        self.chosen_social, self.new_group_ID, cat_age=self.the_cat.age
-                    )
-                elif self.new_group_ID != CatGroup.PLAYER_CLAN_ID:
-                    # this cat is joining a non-player clan
-                    # TODO: populate clan?
-                    self.the_cat.status.add_to_group(str(self.new_group_ID))
+                if not self.new_group_ID:
+                    return super().process_event(event)
+                if self.the_cat == game.clan.your_cat:
+                    # the MC changes groups at the next moon skip, instead of whatever they'd planned in their den
+                    set_clan_setting("your_den_disband", False)
+                    set_clan_setting("your_den_outsider_event", {})
+                    switch_set_value(Switch.change_group, self.new_group_ID)
                 else:
-                    # this cat is joining the player clan
-                    add_to_clan(self.the_cat)
-                    add_dependents_to_clan(self.the_cat)
+                    move_to_group(self.the_cat, self.new_group_ID)
                 # ---
                 game.all_screens[GameScreen.PROFILE].exit_screen()
                 game.all_screens[GameScreen.PROFILE].screen_switches()

@@ -1,0 +1,193 @@
+[
+    {
+        "event_id": "life_loner_vole1",
+        "types": [
+            "lifegen"
+        ],
+        "frequency": 4,
+        "required_cat_types": {
+            "patrol_cats": [
+                1,
+                1
+            ]
+        },
+        "chance_of_success": 50,
+        "patrol_art": "hunt_general_intro",
+        "intro_strings": [
+            "Your belly is rumbling. You head for the spot where the voles make their burrows."
+        ],
+        "decline_strings": [
+            "You're too tired to hunt today. You'll go hungry until tomorrow."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "You crouch beside a burrow and wait, still as a stone, until a vole pokes its nose out. One quick strike later, and you have yourself a nice meal."
+                ],
+                "exp_gained": 10,
+                "supply": [
+                    {
+                        "type": "freshkill",
+                        "adjust": "increase_small"
+                    }
+                ]
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "You catch one vole, then another, and carry them back to your den."
+                ],
+                "exp_gained": 10,
+                "involved_cats": {
+                    "s_c0": {
+                        "prior_abbreviation": [
+                            "p_l"
+                        ],
+                        "stat": {
+                            "skill": [
+                                "HUNTER,1",
+                                "TRACKER,1"
+                            ]
+                        }
+                    }
+                },
+                "supply": [
+                    {
+                        "type": "freshkill",
+                        "adjust": "increase_medium"
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "The voles must have smelled you coming. Every burrow you check is empty."
+                ],
+                "exp_gained": 0
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "You pounce too early, and the vole vanishes down its hole."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    },
+    {
+        "event_id": "life_loner_storm1",
+        "types": [
+            "lifegen"
+        ],
+        "frequency": 4,
+        "required_cat_types": {
+            "patrol_cats": [
+                1,
+                1
+            ]
+        },
+        "chance_of_success": 50,
+        "patrol_art": "train_general_intro",
+        "intro_strings": [
+            "Dark clouds are rolling in. Your den won't keep much rain out unless you shore it up."
+        ],
+        "decline_strings": [
+            "It'll probably blow over. You curl up and hope for the best."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "You drag bracken and branches over the entrance and pack the gaps with moss. When the rain comes, you stay dry."
+                ],
+                "exp_gained": 10
+            },
+            {
+                "frequency": 4,
+                "strings": [
+                    "You've weathered plenty of storms on your own. You know exactly where the leaks will be and patch them before the first drop falls."
+                ],
+                "exp_gained": 10,
+                "involved_cats": {
+                    "s_c0": {
+                        "prior_abbreviation": [
+                            "p_l"
+                        ],
+                        "stat": {
+                            "skill": [
+                                "CAMP,1",
+                                "SENSE,1"
+                            ]
+                        }
+                    }
+                }
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "The storm hits before you're done, and you spend a miserable night soaked to the skin."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    },
+    {
+        "event_id": "life_loner_stranger1",
+        "types": [
+            "lifegen"
+        ],
+        "frequency": 4,
+        "required_cat_types": {
+            "patrol_cats": [
+                1,
+                1
+            ]
+        },
+        "chance_of_success": 50,
+        "patrol_art": "bord_general_intro",
+        "intro_strings": [
+            "A cat you don't recognize is drinking at the stream you use."
+        ],
+        "decline_strings": [
+            "You wait in the bushes until the stranger leaves."
+        ],
+        "success_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "You walk up slowly and dip your head. The stranger introduces {PRONOUN/n_c0/self} as n_c0, and the two of you share the stream in peace."
+                ],
+                "exp_gained": 10,
+                "involved_cats": {
+                    "n_c0": {
+                        "can_create_new_cat": {},
+                        "status": [
+                            "loner"
+                        ]
+                    }
+                },
+                "meet": [
+                    {
+                        "cats": [
+                            "n_c0"
+                        ]
+                    }
+                ]
+            }
+        ],
+        "fail_outcomes": [
+            {
+                "frequency": 4,
+                "strings": [
+                    "The stranger hisses at you, and you decide the stream can wait until they're gone."
+                ],
+                "exp_gained": 0
+            }
+        ]
+    }
+]

@@ -1,0 +1,58 @@
+[
+    {
+        "event_id": "outsider_death_loner_fox1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "m_c was ambushed by a fox while hunting alone, with nobody close enough to hear {PRONOUN/m_c/object} yowl for help.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c was killed by a fox."
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_death_loner_cold1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "leaf-bare"
+        ],
+        "frequency": 1,
+        "event_text": "m_c's den gave little shelter from a leaf-bare storm. {PRONOUN/m_c/subject/CAP} didn't wake up the next morning.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c froze to death during a leaf-bare storm."
+            }
+        ]
+    }
+]

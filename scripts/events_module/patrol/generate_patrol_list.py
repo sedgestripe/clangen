@@ -2,6 +2,7 @@ from random import getrandbits
 from typing import Optional, Literal
 
 from scripts.cat.enums import CatRank
+from scripts.clan_package.outside_groups import is_your_cat_at_camp
 from scripts.clan_package.settings import get_clan_setting
 from scripts.config import get_config
 from scripts.events_module.patrol.patrol_event import PatrolEvent
@@ -64,6 +65,7 @@ def get_patrol_list(
 
 
 # LG: rank specific patrol files for LifeGen patrols, warrior.json is used for any rank not listed
+# outsider ranks get their own files so they don't fall back to Clan patrols
 LIFEGEN_RANK_FILES = {
     CatRank.APPRENTICE: "app",
     CatRank.MEDICINE_APPRENTICE: "medapp",
@@ -75,6 +77,9 @@ LIFEGEN_RANK_FILES = {
     CatRank.DEPUTY: "deputy",
     CatRank.LEADER: "leader",
     CatRank.ELDER: "elder",
+    CatRank.KITTYPET: "kittypet",
+    CatRank.LONER: "loner",
+    CatRank.ROGUE: "rogue",
 }
 
 
@@ -95,10 +100,20 @@ def get_lifegen_patrol_list(patrol_category: str) -> list[PatrolEvent]:
         return _load_file(f"{path}kit.json")
 
     possible_patrols = _load_file(f"{path}general.json")
-    possible_patrols.extend(
-        _load_file(f"{path}{LIFEGEN_RANK_FILES.get(rank, 'warrior')}.json")
-    )
+    # a daylight warrior spending the day at camp goes out like any other warrior
+    if is_your_cat_at_camp():
+        rank_file = "warrior"
+    else:
+        rank_file = LIFEGEN_RANK_FILES.get(rank, "warrior")
+    possible_patrols.extend(_load_file(f"{path}{rank_file}.json"))
     return possible_patrols
+
+
+def get_outsider_group_patrol_list(patrol_type: str) -> list[PatrolEvent]:
+    """
+    LG: Returns the patrols for your cat's rogue group, which hunts and trains together away from the Clans
+    """
+    return _load_file(f"patrols/outsider/rogue/{patrol_type}.json")
 
 
 def _get_all_patrols_of_type(_type: str, biome: str, path: str, season: str):

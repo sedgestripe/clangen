@@ -16,7 +16,7 @@ from scripts.cat.factories.typed_dicts import (
 from scripts.cat.names import Name
 from scripts.cat.pelts import Pelt
 from scripts.cat.personality import Personality
-from scripts.cat.skills import CatSkills
+from scripts.cat.skills import CatSkills, SOCIAL_SKILL_GROUPS, SOCIAL_HIDDEN_SKILLS
 from scripts.cat.status import Status
 from scripts.game_structure import game, constants
 
@@ -63,7 +63,7 @@ class NewCatFactory(BaseCatFactory, ABC):
             )
 
         skills = overrides.get(
-            "skill_dict", cls._get_random_skills_dict(status.rank, age)
+            "skill_dict", cls._get_random_skills_dict(status.rank, age, status)
         )
         if not isinstance(skills, CatSkills):
             skills = CatSkills(skill_dict=skills)
@@ -335,8 +335,16 @@ class NewCatFactory(BaseCatFactory, ABC):
 
     @classmethod
     @abstractmethod
-    def _get_random_skills_dict(cls, rank, age):
-        skills = CatSkills.generate_new_catskills(rank, age, rng=cls.rng)
+    def _get_random_skills_dict(cls, rank, age, status: Status = None):
+        # outsiders roll their group's skills
+        cat_group = None
+        hidden_skill = None
+        if status:
+            cat_group = status.group or SOCIAL_SKILL_GROUPS.get(status.social)
+            hidden_skill = SOCIAL_HIDDEN_SKILLS.get(status.social)
+        skills = CatSkills.generate_new_catskills(
+            rank, age, hidden_skill=hidden_skill, cat_group=cat_group, rng=cls.rng
+        )
         return skills
 
     @staticmethod

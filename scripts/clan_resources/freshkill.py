@@ -1,4 +1,5 @@
 import random
+from contextlib import contextmanager
 from statistics import mean
 from typing import List
 
@@ -7,7 +8,7 @@ import i18n
 from scripts.cat.cats import Cat
 
 from scripts.game_structure import game
-from scripts.cat.enums import CatRank
+from scripts.cat.enums import CatRank, CatAge, CatGroup
 from scripts.cat.skills import SkillPath
 from scripts.config import get_config
 from scripts.game_structure import constants
@@ -61,6 +62,15 @@ class Nutrition:
                 )
 
 
+def _get_feeding_rank(cat: Cat) -> CatRank:
+    """
+    LG: Returns the rank a cat eats as
+    """
+    if cat.status.is_outsider and cat.age.is_baby():
+        return CatRank.NEWBORN if cat.age == CatAge.NEWBORN else CatRank.KITTEN
+    return cat.status.rank
+
+
 class FreshkillPile:
     """Handle everything related to the freshkill pile of the clan."""
 
@@ -80,6 +90,8 @@ class FreshkillPile:
     def _is_mc_outside() -> bool:
         """True if the player cat exists and is currently in a non-clan group."""
         if not game.clan or not getattr(game.clan, "your_cat", None):
+            return False
+        if game.clan.your_cat.dead:
             return False
         try:
             return not game.clan.your_cat.status.group.is_any_clan_group()
@@ -118,6 +130,8 @@ class FreshkillPile:
         self.living_cats = []
         self.already_fed = []
         self.needed_prey = 0
+        self._forced_pile_key = None
+        self.always_feed = False
         # ---
         if pile:
             if self.PLAYER_CLAN_KEY in pile or self.OUTSIDE_GROUP_KEY in pile:
@@ -144,7 +158,25 @@ class FreshkillPile:
 
     @property
     def active_pile_key(self) -> str:
+        if self._forced_pile_key:
+            return self._forced_pile_key
         return self.OUTSIDE_GROUP_KEY if self._is_mc_outside() else self.PLAYER_CLAN_KEY
+
+    @contextmanager
+    def use_pile(self, pile_key: str):
+        previous_key = self._forced_pile_key
+        self._forced_pile_key = pile_key
+        self.update_total_amount()
+        try:
+            yield
+        finally:
+            self._forced_pile_key = previous_key
+            self.update_total_amount()
+
+    def _pile_cats(self) -> list:
+        if self.active_pile_key == self.OUTSIDE_GROUP_KEY:
+            return [c for c in Cat.all_cats.values() if c.status.alive_in_your_cat_group]
+        return [c for c in Cat.all_cats.values() if c.status.alive_in_player_clan]
 
     @property
     def active_pile(self) -> dict:
@@ -211,11 +243,12 @@ class FreshkillPile:
         queen_dict, living_kits = get_alive_clan_queens(
             living_cats if living_cats else self.living_cats
         )
+        # LG: living_cats are the cats eating from the active pile, which might not be your cat's group
         relevant_queens = []
         # kits under 3 months are feed by the queen
         for queen_id, their_kits in queen_dict.items():
             queen = Cat.fetch_cat(queen_id)
-            if queen and not queen.status.alive_in_your_cat_group:
+            if queen and queen not in living_cats:
                 continue
             young_kits = [kit for kit in their_kits if kit.moons < 3]
             if len(young_kits) > 0:
@@ -225,16 +258,15 @@ class FreshkillPile:
             for cat in living_cats
             if "pregnant" in cat.temporary_conditions
             and cat.ID not in queen_dict.keys()
-            and cat.status.alive_in_your_cat_group
         ]
 
         # all normal status cats calculation
         prey_requirement = get_config("prey.prey_requirement")
         needed_prey = sum(
             [
-                prey_requirement[cat.status.rank]
+                prey_requirement[_get_feeding_rank(cat)]
                 for cat in living_cats
-                if not cat.status.rank.is_baby() and cat.status.alive_in_your_cat_group
+                if not _get_feeding_rank(cat).is_baby()
             ]
         )
         # increase the number of prey which are missing for relevant queens and pregnant cats
@@ -243,11 +275,7 @@ class FreshkillPile:
         )
         # increase the number of prey for kits, which are not taken care by a queen
         needed_prey += sum(
-            [
-                prey_requirement[cat.status.rank]
-                for cat in living_kits
-                if cat.status.alive_in_your_cat_group
-            ]
+            [prey_requirement[_get_feeding_rank(cat)] for cat in living_kits]
         )
 
         self.needed_prey = needed_prey
@@ -304,13 +332,42 @@ class FreshkillPile:
 
         return prey_amount
 
-    def time_skip(self, living_cats: list, event_list: list) -> None:
+    @staticmethod
+    def get_outside_catch_amount(disable_random: bool = False) -> float:
+        hunters = [
+            c
+            for c in Cat.all_cats.values()
+            if c.status.alive_in_your_cat_group
+            and c.can_work()
+            and not c.age.is_baby()
+        ]
+
+        prey_amount = 0
+        for cat in hunters:
+            if cat.age in (CatAge.ADOLESCENT, CatAge.SENIOR):
+                catch_range = get_config("prey.auto_catch.apprentice")
+            else:
+                catch_range = get_config("prey.auto_catch.warrior")
+            catch = mean(catch_range) if disable_random else random.choice(catch_range)
+
+            hunter_tier = cat.skills.get_all().get(SkillPath.HUNTER) if cat.skills else None
+            if hunter_tier:
+                catch *= HUNTER_BONUS[str(hunter_tier)] / 10 + 1
+            prey_amount += catch
+
+        return round(prey_amount * get_config("prey.outsider_catch_modifier"), 2)
+
+    def time_skip(
+        self, living_cats: list, event_list: list, always_feed: bool = False
+    ) -> None:
         """Handles the time skip for the freshkill pile. Decrements the timers on prey items and feeds listed cats
 
         :param list living_cats: living cats which should be fed
         :param list event_list: the current moonskip event list
+        :param bool always_feed: LG: if True, the cats are fed even if auto feed is off so prio
         """
         self.living_cats = living_cats
+        self.always_feed = always_feed
         previous_amount = 0
         # update the freshkill pile
         active = self.active_pile
@@ -334,6 +391,7 @@ class FreshkillPile:
         event_list.append(i18n.t("hardcoded.consumed_prey", count=round(value_diff, 2)))
         self._update_needed_food(living_cats)
         self.update_total_amount()
+        self.always_feed = False
 
     def feed_cats(
         self, cats_to_feed: list, is_manual_feeding=False, testcat=None
@@ -380,10 +438,7 @@ class FreshkillPile:
 
         :return int|float needed_prey: The amount of prey the Clan needs
         """
-        living_cats = [
-            cat for cat in Cat.all_cats.values() if cat.status.alive_in_your_cat_group
-        ]
-        self._update_needed_food(living_cats)
+        self._update_needed_food(self._pile_cats())
         return self.needed_prey
 
     def clan_has_enough_food(self) -> bool:
@@ -448,14 +503,16 @@ class FreshkillPile:
                 relevant_group = [
                     cat
                     for cat in cats_to_feed
-                    if cat.status.rank == feeding_status and cat not in self.fed_kits
+                    if _get_feeding_rank(cat) == feeding_status
+                    and cat not in self.fed_kits
                 ]
 
             else:
                 relevant_group = [
                     cat
                     for cat in cats_to_feed
-                    if cat.status.rank == feeding_status and cat not in self.queens
+                    if _get_feeding_rank(cat) == feeding_status
+                    and cat not in self.queens
                 ]
 
             if len(relevant_group) == 0:
@@ -559,7 +616,7 @@ class FreshkillPile:
             if cat in self.already_fed:
                 continue
 
-            rank = cat.status.rank
+            rank = _get_feeding_rank(cat)
 
             # check if this is a kit: if so, check if they were fed by the mother
             if rank.is_baby() and cat in self.fed_kits:
@@ -669,7 +726,11 @@ class FreshkillPile:
                 the amount which could not be consumed from the given pile group
         """
         # LG REMOVE CAT PARAM
-        if self.timeskip_feed and not get_clan_setting("auto_feed"):
+        if (
+            self.timeskip_feed
+            and not self.always_feed
+            and not get_clan_setting("auto_feed")
+        ):
             return given_amount
 
         if given_amount == 0:
@@ -706,10 +767,15 @@ class FreshkillPile:
         queen_dict, kits = get_alive_clan_queens(self.living_cats)
 
         # removing unnecessary cats
+        # LG: your cat's group keeps their nutrition too, Twolegs feed households so they don't need it
         remove = []
         for cat_id in self.nutrition_info:
             cat = Cat.fetch_cat(cat_id)
-            if not cat or not cat.status.alive_in_player_clan:
+            if (
+                not cat
+                or not cat.status.is_simulated
+                or cat.status.group == CatGroup.HOUSEHOLD
+            ):
                 remove.append(cat_id)
 
         for cat_id in remove:
@@ -718,14 +784,15 @@ class FreshkillPile:
         prey_requirement = get_config("prey.prey_requirement")
         # update remaining cat's max scores
         for cat in cats_to_feed:
-            if str(cat.status.rank) not in prey_requirement:
+            feeding_rank = _get_feeding_rank(cat)
+            if str(feeding_rank) not in prey_requirement:
                 continue
             # update the nutrition_info
             if cat.ID in self.nutrition_info:
                 factor = 3
-                status_ = str(cat.status.rank)
-                if cat.status.rank.is_baby() or (
-                    cat.moons > 114 and str(cat.status.rank) == CatRank.ELDER
+                status_ = str(feeding_rank)
+                if feeding_rank.is_baby() or (
+                    cat.moons > 114 and str(feeding_rank) == CatRank.ELDER
                 ):
                     factor = 2
                 if (
@@ -757,11 +824,11 @@ class FreshkillPile:
         """
         nutrition = Nutrition()
         factor = 3
-        if cat.status.rank in [CatRank.NEWBORN, CatRank.KITTEN, CatRank.ELDER]:
+        prey_status = _get_feeding_rank(cat)
+        if prey_status in [CatRank.NEWBORN, CatRank.KITTEN, CatRank.ELDER]:
             factor = 2
 
         queen_dict, kits = get_alive_clan_queens(self.living_cats)
-        prey_status = cat.status.rank
         if cat.ID in queen_dict.keys() or "pregnant" in cat.temporary_conditions:
             prey_status = "queen/pregnant"
         max_score = get_config("prey.prey_requirement")[prey_status] * factor

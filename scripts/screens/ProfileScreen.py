@@ -242,13 +242,6 @@ class ProfileScreen(Screens):
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:
             if switch_get_value(Switch.window_open):
                 pass
-            elif (
-                "exile_return" in self.profile_elements
-                and event.ui_element == self.profile_elements["exile_return"]
-            ):
-                game.clan.exile_return = True
-                self.the_cat.return_home()
-                self.change_screen(GameScreen.EVENTS)
             elif event.ui_element == self.back_button:
                 self.close_current_tab()
                 self.change_screen(game.last_screen_forProfile)
@@ -1644,7 +1637,11 @@ class ProfileScreen(Screens):
             and FRESHKILL_ACTIVE
         ):
             # Check to only show nutrition for clan cats
-            if the_cat.status.alive_in_player_clan:
+            # LG: and your cat's group, unless Twolegs are feeding them
+            if (
+                the_cat.status.is_simulated
+                and the_cat.status.group != CatGroup.HOUSEHOLD
+            ):
                 nutr = None
                 if the_cat.ID in game.clan.freshkill_pile.nutrition_info:
                     nutr = game.clan.freshkill_pile.nutrition_info[the_cat.ID]
@@ -1737,15 +1734,7 @@ class ProfileScreen(Screens):
                         ): "You may attend the half-moon gathering every six moons"
                     }
                 )
-        elif self.the_cat.status.is_exiled(CatGroup.PLAYER_CLAN_ID):
-            work_button_dict.update(
-                {
-                    (
-                        "exile_return",
-                        "#exile_return_button",
-                    ): "Attempt to return to the Clan"
-                }
-            )
+        # LG: your cat finding their way home is a goal in their roles tab now
 
         if not work_button_dict:
             return
@@ -3233,10 +3222,13 @@ class ProfileScreen(Screens):
 
         # Roles Tab
         elif self.open_tab == "roles":
-            if not self.the_cat.status.alive_in_player_clan:
-                self.manage_roles.disable()
-            else:
+            # LG: your cat picks a goal there while they live outside the Clan
+            if self.the_cat.status.alive_in_player_clan or (
+                self.the_cat == game.clan.your_cat and not self.the_cat.dead
+            ):
                 self.manage_roles.enable()
+            else:
+                self.manage_roles.disable()
             if (
                 not self.the_cat.status.rank.is_any_apprentice_rank()
                 or not self.the_cat.status.alive_in_player_clan
@@ -3992,13 +3984,32 @@ class ProfileScreen(Screens):
                 CatGroup.LONER_GROUP,
                 CatGroup.ROGUE_GROUP,
             )
+            # but they can still run into Clan cats out of camp
             if (
                 cat_from.status.group in outsider_groups
                 and cat_to.status.group != cat_from.status.group
+                and not self.can_meet_out_of_camp(cat_to, cat_from)
             ):
                 return False
 
         return True
+
+    @staticmethod
+    def can_meet_out_of_camp(cat_to, cat_from) -> bool:
+        return (
+            cat_to.status.alive_in_player_clan
+            and cat_to.can_work()
+            and cat_to.status.rank
+            in (
+                CatRank.WARRIOR,
+                CatRank.APPRENTICE,
+                CatRank.DEPUTY,
+                CatRank.LEADER,
+                CatRank.MEDICINE_CAT,
+                CatRank.MEDICINE_APPRENTICE,
+            )
+            and cat_from.status.is_near(CatGroup.PLAYER_CLAN_ID)
+        )
 
     def on_use(self):
         super().on_use()

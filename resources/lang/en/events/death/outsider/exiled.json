@@ -1,0 +1,30 @@
+[
+    {
+        "event_id": "outsider_death_exiled_badger1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 1,
+        "event_text": "m_c never heard the badger that killed them coming.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ],
+            "dies": true
+        },
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "death": "m_c was killed by a badger."
+            }
+        ]
+    }
+]

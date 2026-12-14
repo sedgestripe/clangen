@@ -1,0 +1,52 @@
+[
+    {
+        "event_id": "outsider_new_cat_general_loner1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c ran into a loner named n_c:0 while out hunting. They shared a few words before going their separate ways.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "meeting",
+                "loner"
+            ]
+        ]
+    },
+    {
+        "event_id": "outsider_new_cat_general_kittypet1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c met a kittypet named n_c:0 sitting on a fence, who wanted to know all about life outside a Twoleg nest.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "meeting",
+                "kittypet"
+            ]
+        ]
+    }
+]

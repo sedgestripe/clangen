@@ -1,0 +1,24 @@
+[
+    {
+        "event_id": "outsider_misc_lost_tree1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c climbed the tallest tree {PRONOUN/m_c/subject} could find, hoping to spot something familiar. Nothing looked like home."
+    },
+    {
+        "event_id": "outsider_misc_lost_scent1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "m_c thought {PRONOUN/m_c/subject} caught a whiff of c_n's scent, but it faded before {PRONOUN/m_c/subject} could follow it."
+    }
+]

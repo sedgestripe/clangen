@@ -1,0 +1,27 @@
+[
+    {
+        "event_id": "outsider_new_cat_goal_wander1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 3,
+        "event_text": "On {PRONOUN/m_c/poss} travels, m_c met a wanderer named n_c:0 who had seen even more of the world than {PRONOUN/m_c/subject} had.",
+        "m_c": {
+            "age": [
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "new_cat": [
+            [
+                "meeting",
+                "loner"
+            ]
+        ]
+    }
+]

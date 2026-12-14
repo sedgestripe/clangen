@@ -16,7 +16,15 @@ from scripts.cat.constants import (
     CONDITION_GROUPS,
 )
 from scripts.cat.enums import CatRank, CatThought, CatStanding, CatGroup
-from scripts.cat.microservices.add_to_clan import add_to_clan, add_dependents_to_clan
+from scripts.cat.microservices.add_to_clan import (
+    add_to_clan,
+    add_dependents_to_clan,
+    join_your_cat_group,
+)
+from scripts.clan_package.outside_groups import (
+    is_your_cat_at_camp,
+    lives_with_your_cat_outside,
+)
 from scripts.cat.pelts import Pelt
 from scripts.cat.skills import SkillPath
 from scripts.clan import OtherClan
@@ -88,7 +96,9 @@ def execute_outcome(
         "meet": _handle_meeting(event, event_involved_cats),
         "lost": _handle_lost(event, event_involved_cats),
         "condition": _handle_conditions(event, event_involved_cats, other_clan),
-        "reputation": _handle_reputation_changes(event, other_clan),
+        "reputation": _handle_reputation_changes(
+            event, other_clan, event_involved_cats
+        ),
         "supply": _handle_supply_changes(event, event_involved_cats),
     }
 
@@ -213,6 +223,21 @@ def _handle_accessories(
     )
 
 
+def _get_outcome_group_ID(event_involved_cats: dict[str, Union[Cat, list[Cat]]]) -> str:
+    """
+    LG: Returns the ID of the group an outcome happens in. That's your cat's group if the outcome's main cat lives
+    with them outside the Clan, otherwise it's the Clan.
+    """
+    main_cat = event_involved_cats.get("p_l") or event_involved_cats.get("m_c")
+    if (
+        isinstance(main_cat, Cat)
+        and lives_with_your_cat_outside(main_cat)
+        and not is_your_cat_at_camp()
+    ):
+        return game.clan.your_cat.status.group_ID
+    return CatGroup.PLAYER_CLAN_ID
+
+
 def _handle_joining(
     event: TextPoolEvent, event_involved_cats: dict[str, Union[Cat, list[Cat]]]
 ) -> str:
@@ -221,6 +246,22 @@ def _handle_joining(
     """
     if not event.join:
         return ""
+
+    # LG: if this happened out with your cat's group, that's who they join
+    if _get_outcome_group_ID(event_involved_cats) != CatGroup.PLAYER_CLAN_ID:
+        joined = []
+        for block in event.join:
+            for abbr, cat in event_involved_cats.items():
+                if abbr in block["cats"]:
+                    joined.extend(cat if isinstance(cat, list) else [cat])
+        for c in joined:
+            join_your_cat_group(c)
+            c.assign_thought(CatThought.ON_JOIN)
+        relation_events.trigger_joining_relationship_events(joined)
+        return i18n.t(
+            "screens.patrol.new_group_member",
+            cats=adjust_list_text([_profile_link(c) for c in joined]),
+        )
 
     joined = []
     cat_names = []
@@ -280,8 +321,10 @@ def _handle_meeting(
                 else:
                     met.append(event_involved_cats[abbr])
 
+    # LG: they meet whichever group was out there, your cat's or the Clan
+    group_ID = _get_outcome_group_ID(event_involved_cats)
     for c in met:
-        c.status.change_standing(CatStanding.KNOWN, CatGroup.PLAYER_CLAN_ID)
+        c.status.change_standing(CatStanding.KNOWN, group_ID)
         get_new_thought(c, CatThought.ON_MEETING)
 
     return i18n.t(
@@ -597,7 +640,11 @@ def _profile_link(cat: Cat) -> str:
     return f'<a href="cat://{cat.ID}"><b>{escape(str(cat.name))}</b></a>'
 
 
-def _handle_reputation_changes(event: TextPoolEvent, other_clan: OtherClan) -> str:
+def _handle_reputation_changes(
+    event: TextPoolEvent,
+    other_clan: OtherClan,
+    event_involved_cats: dict[str, Union[Cat, list[Cat]]] = None,
+) -> str:
     if not event.reputation_changes:
         return ""
 
@@ -605,6 +652,23 @@ def _handle_reputation_changes(event: TextPoolEvent, other_clan: OtherClan) -> s
 
     outside_change = event.reputation_changes.get("outsider")
     other_clan_change = event.reputation_changes.get("other_clan")
+
+    # LG: out with your cat's group, it's the group's relations that change. Your group doesn't have a reputation
+    # with outsiders like a Clan does, so that part is skipped
+    group_ID = _get_outcome_group_ID(event_involved_cats or {})
+    if group_ID != CatGroup.PLAYER_CLAN_ID:
+        group = game.clan.outside_groups.get(group_ID)
+        if group and other_clan_change and other_clan:
+            group.change_relation(other_clan.group_ID, other_clan_change)
+            if other_clan_change > 0:
+                results.append(
+                    i18n.t("screens.patrol.clan_rep_improved", clan=other_clan.name)
+                )
+            elif other_clan_change < 0:
+                results.append(
+                    i18n.t("screens.patrol.clan_rep_worsened", clan=other_clan.name)
+                )
+        return "\n".join(results)
 
     if outside_change:
         change_clan_reputation(outside_change)

@@ -1,0 +1,81 @@
+[
+    {
+        "event_id": "outsider_injury_loner_fox1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "any"
+        ],
+        "frequency": 2,
+        "event_text": "A fox tried to steal m_c's catch, and m_c had to fight to keep it.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "claw_wound",
+                    "bite_wound"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c was scarred fighting off a fox.",
+                "death": "m_c died from wounds a fox gave {PRONOUN/m_c/object}."
+            }
+        ]
+    },
+    {
+        "event_id": "outsider_injury_loner_cold1",
+        "location": [
+            "any"
+        ],
+        "season": [
+            "leaf-bare"
+        ],
+        "frequency": 2,
+        "event_text": "m_c's lonely den was too cold to sleep in, and {PRONOUN/m_c/subject} woke up shivering and stiff.",
+        "m_c": {
+            "age": [
+                "adolescent",
+                "young adult",
+                "adult",
+                "senior adult",
+                "senior"
+            ]
+        },
+        "injury": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "injuries": [
+                    "cold_injury"
+                ]
+            }
+        ],
+        "history": [
+            {
+                "cats": [
+                    "m_c"
+                ],
+                "scar": "m_c was scarred by the cold.",
+                "death": "m_c died from the cold."
+            }
+        ]
+    }
+]

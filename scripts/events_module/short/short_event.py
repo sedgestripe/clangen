@@ -16,6 +16,7 @@ from scripts.cat.skills import SkillPath
 from scripts.cat_relations.relationship import Relationship
 from scripts.clan_package.cotc import change_clan_reputation, change_clan_relations
 from scripts.clan_package.get_clan_cats import find_alive_cats_with_rank
+from scripts.clan_package.outside_groups import lives_with_your_cat_outside
 from scripts.clan_package.settings import get_clan_setting
 from scripts.clan_resources.point_of_interest import get_poi_from_constraints
 from scripts.config import get_config
@@ -492,7 +493,8 @@ class ShortEvent:
                     i18n.t("defaults.event_dead_outsider"),
                     main_cat=first_cat,
                 )
-            elif not first_cat.status.alive_in_player_clan:
+            # LG: cats who joined your cat's group are simulated too, so they get welcomed like Clan joiners
+            elif not first_cat.status.is_simulated:
                 n_c_index = self.new_cats.index(cat_list)
                 if (
                     f"n_c:{n_c_index}" in self.exclude_involved
@@ -502,7 +504,11 @@ class ShortEvent:
                 else:
                     extra_text = event_text_adjust(
                         Cat,
-                        i18n.t("defaults.event_met_outsider"),
+                        i18n.t(
+                            "defaults.event_met_outsider_your_group"
+                            if lives_with_your_cat_outside(self.main_cat)
+                            else "defaults.event_met_outsider"
+                        ),
                         main_cat=first_cat,
                     )
             else:

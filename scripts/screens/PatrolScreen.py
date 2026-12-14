@@ -22,7 +22,7 @@ from ..clan_package.settings import get_clan_setting
 from ..game_structure import image_cache, constants
 from ..game_structure.game.switches import switch_set_value, Switch
 from ..game_structure.game.settings import game_setting_get
-from ..cat.enums import CatRank
+from ..cat.enums import CatRank, CatGroup
 from ..game_structure.propagating_thread import PropagatingThread
 from ..game_structure.screen_settings import MANAGER
 from ..ui.generate_box import BoxStyles, get_box
@@ -169,7 +169,7 @@ class PatrolScreen(Screens):
             switch_set_value(Switch.patrol_category, "df")
             self.selected_cat = None
             self.current_patrol.clear()
-            self.elements["cat_icon"].enable()
+            self.update_cat_icon()
             self.elements["df_icon"].disable()
             if (
                 game.clan.your_cat.status.alive_in_your_cat_group
@@ -192,7 +192,7 @@ class PatrolScreen(Screens):
 
             self.selected_cat = None
             self.current_patrol.clear()
-            self.elements["cat_icon"].enable()
+            self.update_cat_icon()
             if (
                 not game.clan.your_cat.dead
                 and not game.clan.your_cat.status.is_outsider
@@ -216,7 +216,7 @@ class PatrolScreen(Screens):
 
             self.selected_cat = None
             self.current_patrol.clear()
-            self.elements["cat_icon"].enable()
+            self.update_cat_icon()
             if (
                 not game.clan.your_cat.dead
                 and not game.clan.your_cat.status.is_outsider
@@ -228,7 +228,6 @@ class PatrolScreen(Screens):
                 self.elements["df_icon"].disable()
             if (
                 not game.clan.your_cat.dead
-                and not game.clan.your_cat.status.is_outsider
                 and game.clan.your_cat.moons >= 14
                 and game.clan.your_cat.can_work()
             ):
@@ -516,6 +515,45 @@ class PatrolScreen(Screens):
         else:
             print("how'd that happen? Unidentified patrol stage.")
 
+    @staticmethod
+    def your_cat_is_outside() -> bool:
+        """
+        LG: Returns True if your cat is alive and living outside the Clan
+        """
+        your_cat = game.clan.your_cat
+        return not your_cat.dead and your_cat.status.is_outsider
+
+    def group_patrols_allowed(self) -> bool:
+        """
+        LG: Group patrols are for the Clan, or for a rogue group with at least two cats who can go out. Loners and
+        kittypets go out on their own.
+        """
+        if not self.your_cat_is_outside():
+            return True
+        if game.clan.your_cat.status.group_ID != CatGroup.ROGUE_GROUP_ID:
+            return False
+        able_cats = [
+            c
+            for c in Cat.all_cats_list
+            if c.status.alive_in_your_cat_group
+            and c.status.rank.is_allowed_to_patrol(c)
+            and c.can_work()
+            and c.ID not in game.patrolled
+        ]
+        return len(able_cats) >= 2
+
+    def update_cat_icon(self):
+        """
+        LG: Enables the group patrol icon when group patrols can be picked
+        """
+        if (
+            switch_get_value(Switch.patrol_category) != "clangen"
+            and self.group_patrols_allowed()
+        ):
+            self.elements["cat_icon"].enable()
+        else:
+            self.elements["cat_icon"].disable()
+
     def update_button(self):
         """ " Updates button availabilities."""
 
@@ -532,7 +570,8 @@ class PatrolScreen(Screens):
             self.min_cats = 1
         elif switch_get_value(Switch.patrol_category) == "clangen":
             self.max_cats = 6
-            self.min_cats = 1
+            # LG: your cat's group needs at least two cats to go out together
+            self.min_cats = 2 if self.your_cat_is_outside() else 1
         # ----------------------------------------------------
 
         if self.patrol_stage == "choose_cats":
@@ -735,6 +774,12 @@ class PatrolScreen(Screens):
 
     def open_choose_cats_screen(self):
         """Opens the choose-cat patrol stage."""
+        # LG: loners, kittypets and rogue groups too small to go out together patrol on their own
+        if (
+            switch_get_value(Switch.patrol_category) == "clangen"
+            and not self.group_patrols_allowed()
+        ):
+            switch_set_value(Switch.patrol_category, "lifegen")
         self.clear_page()  # Clear the page
         self.clear_cat_buttons()
         self.patrol_obj = Patrol()
@@ -869,6 +914,10 @@ class PatrolScreen(Screens):
             manager=MANAGER,
         )
         self.elements["herb"].disable()
+        # LG: cats outside the Clan don't have borders to patrol or herbs to gather
+        if self.your_cat_is_outside():
+            self.elements["claws"].hide()
+            self.elements["herb"].hide()
 
         # Able cat page buttons
         self.elements["last_page"] = UISurfaceImageButton(
@@ -964,10 +1013,7 @@ class PatrolScreen(Screens):
             manager=MANAGER,
         )
 
-        if switch_get_value(Switch.patrol_category) != "clangen":
-            self.elements["cat_icon"].enable()
-        else:
-            self.elements["cat_icon"].disable()
+        self.update_cat_icon()
 
         self.elements["df_icon"] = UISurfaceImageButton(
             ui_scale(pygame.Rect((363, 560), (34, 34))),
@@ -1005,7 +1051,6 @@ class PatrolScreen(Screens):
 
         if (
             not game.clan.your_cat.dead
-            and not game.clan.your_cat.status.is_outsider
             and game.clan.your_cat.moons >= 14
             and switch_get_value(Switch.patrol_category) != "date"
             and game.clan.your_cat.can_work()
@@ -1317,7 +1362,14 @@ class PatrolScreen(Screens):
                     self.current_patrol.insert(0, you)
                 for the_cat in Cat.all_cats_list:
                     if (
-                        the_cat.status.alive_in_your_cat_group
+                        (
+                            the_cat.status.alive_in_your_cat_group
+                            # LG: a mate left behind in the Clan can still be met in secret
+                            or (
+                                the_cat.ID in you.mate
+                                and the_cat.status.alive_in_player_clan
+                            )
+                        )
                         and the_cat.ID not in game.dated_cats
                         and the_cat not in self.current_patrol
                         and the_cat.can_work()

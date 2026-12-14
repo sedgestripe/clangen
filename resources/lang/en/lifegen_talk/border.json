@@ -1,0 +1,380 @@
+{
+    "border_general_1": {
+        "frequency": 3,
+        "cats": {
+            "y_c": {
+                "standing": [
+                    "not_exiled",
+                    "not_shunned"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "warrior",
+                    "apprentice",
+                    "deputy",
+                    "leader"
+                ]
+            }
+        },
+        "intro": [
+            "[You catch t_c's scent before you see {PRONOUN/t_c/object}, padding along the edge of c_n's territory.]",
+            "Oh. It's you. Just... remember where the border is, alright?"
+        ]
+    },
+    "border_general_2": {
+        "frequency": 3,
+        "cats": {
+            "y_c": {
+                "standing": [
+                    "not_exiled",
+                    "not_shunned"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "warrior",
+                    "apprentice",
+                    "deputy",
+                    "leader"
+                ]
+            }
+        },
+        "intro": [
+            "Hello, y_c. Things have been quiet in c_n.",
+            "[t_c glances over {PRONOUN/t_c/poss} shoulder.]",
+            "I should get back to my patrol. Take care of yourself."
+        ]
+    },
+    "border_friendly_1": {
+        "frequency": 3,
+        "cats": {
+            "y_c": {
+                "standing": [
+                    "not_exiled",
+                    "not_shunned"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "warrior",
+                    "apprentice",
+                    "deputy",
+                    "leader"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "min_like_30"
+                ]
+            }
+        ],
+        "intro": [
+            "y_c! It's good to see you. Are you eating well out there?",
+            "[t_c leans over the border to touch noses with you.]",
+            "I should get back to my patrol. Take care of yourself."
+        ]
+    },
+    "border_unfriendly_1": {
+        "frequency": 2,
+        "cats": {
+            "y_c": {
+                "standing": [
+                    "not_exiled",
+                    "not_shunned"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "warrior",
+                    "apprentice",
+                    "deputy",
+                    "leader"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "max_like_-10"
+                ]
+            }
+        ],
+        "intro": [
+            "You chose to leave. Don't expect a welcome party every time you come sniffing around!"
+        ]
+    },
+    "border_kittypet_1": {
+        "frequency": 3,
+        "cats": {
+            "y_c": {
+                "social": [
+                    "kittypet"
+                ],
+                "standing": [
+                    "not_exiled",
+                    "not_shunned"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "warrior",
+                    "apprentice",
+                    "deputy",
+                    "leader"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c wrinkles {PRONOUN/t_c/poss} nose.]",
+            "You smell like a kittypet. Gross!"
+        ]
+    },
+    "border_loner_1": {
+        "frequency": 3,
+        "cats": {
+            "y_c": {
+                "social": [
+                    "loner"
+                ],
+                "standing": [
+                    "not_exiled",
+                    "not_shunned"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "warrior",
+                    "apprentice",
+                    "deputy",
+                    "leader"
+                ]
+            }
+        },
+        "intro": [
+            "You look thinner than you used to."
+        ]
+    },
+    "border_rogue_1": {
+        "frequency": 3,
+        "cats": {
+            "y_c": {
+                "social": [
+                    "rogue"
+                ],
+                "standing": [
+                    "not_exiled",
+                    "not_shunned"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "warrior",
+                    "apprentice",
+                    "deputy",
+                    "leader"
+                ]
+            }
+        },
+        "intro": [
+            "I can smell rogues on you.",
+            "[t_c's eyes narrow.]",
+            "You'd better not be bringing them around here."
+        ]
+    },
+    "border_apprentice_1": {
+        "frequency": 3,
+        "cats": {
+            "y_c": {
+                "standing": [
+                    "not_exiled",
+                    "not_shunned"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "apprentice"
+                ]
+            }
+        },
+        "intro": [
+            "Whoa, you really live out there? What's it like? Do you have to catch all your own prey?",
+            "[t_c bounces on {PRONOUN/t_c/poss} paws, then freezes and looks around guiltily.]",
+            "Don't tell m_n I was talking to you."
+        ]
+    },
+    "border_leader_1": {
+        "frequency": 3,
+        "cats": {
+            "y_c": {
+                "standing": [
+                    "not_exiled",
+                    "not_shunned"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "leader",
+                    "deputy"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c studies you for a long moment.]",
+            "Whatever you're doing out here, don't bring trouble to c_n."
+        ]
+    },
+    "border_medicine_1": {
+        "frequency": 3,
+        "cats": {
+            "y_c": {},
+            "t_c": {
+                "rank": [
+                    "medicine cat",
+                    "medicine cat apprentice"
+                ]
+            }
+        },
+        "intro": [
+            "I'm on my way to the Moonplace, so I can't stop long.",
+            "[t_c glances up at the darkening sky.]",
+            "StarClan still watches over you, you know. Even out here."
+        ]
+    },
+    "border_lost_1": {
+        "frequency": 4,
+        "cats": {
+            "y_c": {
+                "standing": [
+                    "lost"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "warrior",
+                    "apprentice",
+                    "deputy",
+                    "leader",
+                    "medicine cat",
+                    "medicine cat apprentice"
+                ]
+            }
+        },
+        "intro": [
+            "y_c? StarClan above, we thought you were dead!",
+            "Where have you been? Everyone has been looking for you!"
+        ]
+    },
+    "border_exiled_1": {
+        "frequency": 4,
+        "cats": {
+            "y_c": {
+                "standing": [
+                    "exiled"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "warrior",
+                    "apprentice",
+                    "deputy",
+                    "leader"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c's fur bristles, and {PRONOUN/t_c/subject} {VERB/t_c/don't/doesn't} take {PRONOUN/t_c/poss} eyes off you until you back away.]"
+        ]
+    },
+    "border_exiled_2": {
+        "frequency": 3,
+        "cats": {
+            "y_c": {
+                "standing": [
+                    "exiled"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "warrior",
+                    "apprentice",
+                    "deputy",
+                    "leader"
+                ]
+            }
+        },
+        "relationships": [
+            {
+                "cats_from": [
+                    "t_c"
+                ],
+                "cats_to": [
+                    "y_c"
+                ],
+                "relationship": [
+                    "min_like_40"
+                ]
+            }
+        ],
+        "intro": [
+            "[t_c looks over {PRONOUN/t_c/poss} shoulder before speaking, voice low.]",
+            "I shouldn't be talking to you. If anyone sees us...",
+            "Just... tell me you're alright."
+        ]
+    },
+    "border_exiled_medicine_1": {
+        "frequency": 3,
+        "cats": {
+            "y_c": {
+                "standing": [
+                    "exiled"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "medicine cat",
+                    "medicine cat apprentice"
+                ]
+            }
+        },
+        "intro": [
+            "I know what the Clan decided. But I'm a medicine cat first, and I took an oath to harm no cat.",
+            "If you're ever hurt badly, find me on the way to the Moonplace, alright? I won't turn you away."
+        ]
+    },
+    "border_shunned_1": {
+        "frequency": 3,
+        "cats": {
+            "y_c": {
+                "standing": [
+                    "shunned"
+                ]
+            },
+            "t_c": {
+                "rank": [
+                    "warrior",
+                    "apprentice",
+                    "deputy",
+                    "leader"
+                ]
+            }
+        },
+        "intro": [
+            "[t_c looks straight through you, as if you aren't there at all, and keeps walking.]"
+        ]
+    }
+}
