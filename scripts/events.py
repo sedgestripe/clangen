@@ -231,6 +231,9 @@ def _one_moon_impl():
     pregnancy_events.increment_pregnancy_age()
     check_war()
 
+    if game.clan.your_cat.dead:
+        switch_set_value(Switch.change_group, None)
+
     if switch_get_value(Switch.change_group):
         new_group_ID = switch_get_value(Switch.change_group)
 

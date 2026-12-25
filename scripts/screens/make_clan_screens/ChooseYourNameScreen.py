@@ -107,6 +107,8 @@ class ChooseYourNameScreen(MakeClanScreenBase):
         if switch_get_value(Switch.customise_new_life):
             game.clan.your_cat = self.clan_info.your_cat
             game.clan.your_cat.moons = -1
+            # the old's plans to change groups aren't the new cat's
+            switch_set_value(Switch.change_group, None)
             switch_set_value(Switch.possible_cats, [])
             # LG: a new life can start outside the Clan too
             self.apply_origin()

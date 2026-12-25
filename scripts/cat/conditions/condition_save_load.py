@@ -26,7 +26,8 @@ def save_condition(cat):
     condition_file_path = condition_directory + "/" + cat.ID + "_conditions.json"
 
     if (not cat.temporary_conditions and not cat.permanent_conditions) or (
-        (cat.dead or cat.status.is_outsider) and not cat.permanent_conditions
+        (cat.dead or (cat.status.is_outsider and not cat.status.is_simulated))
+        and not cat.permanent_conditions
     ):
         if os.path.exists(condition_file_path):
             os.remove(condition_file_path)

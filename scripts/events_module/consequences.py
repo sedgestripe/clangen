@@ -347,6 +347,8 @@ def create_new_cat_block(
             and not i.status.is_exiled(CatGroup.PLAYER_CLAN_ID)
             and not i.dead
             and i not in in_event_cats.values()
+            and not i.status.is_your_cat()
+            and not lives_with_your_cat_outside(i)
         ]
         possible_outsiders = []
         for cat in existing_outsiders:

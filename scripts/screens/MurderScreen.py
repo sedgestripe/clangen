@@ -1488,24 +1488,24 @@ class MurderScreen(Screens):
             chance += 16
 
         victim_skills_lvl1 = [
-            "watchful",
-            "lives in groups",
-            "interested in oddities",
-            "fascinated by prophecies",
+            "GUARDIAN,0",
+            "COOPERATIVE,0",
+            "OMEN,0",
+            "PROPHET,0",
         ]
         victim_skills_lvl2 = [
-            "good guard",
-            "good sport",
-            "omen seeker",
-            "prophecy seeker",
+            "GUARDIAN,1",
+            "COOPERATIVE,1",
+            "OMEN,1",
+            "PROPHET,1",
         ]
         victim_skills_lvl3 = [
-            "great guard",
-            "team player",
-            "omen sense",
-            "prophecy interpreter",
+            "GUARDIAN,2",
+            "COOPERATIVE,2",
+            "OMEN,2",
+            "PROPHET,2",
         ]
-        victim_skills_lvl4 = ["guardian", "insider", "omen sight", "prophet"]
+        victim_skills_lvl4 = ["GUARDIAN,3", "COOPERATIVE,3", "OMEN,3", "PROPHET,3"]
 
         if any(skill in victim_skills_lvl1 for skill in their_skills):
             chance -= 5
@@ -1519,17 +1519,13 @@ class MurderScreen(Screens):
         if self.method == "attack":
             if you.joined_df:
                 chance -= 35
-            if (
-                "steps lightly" or "mossball hunter" or "avid play-fighter"
-            ) in your_skills:
+            if any(skill in ("GRACE,0", "HUNTER,0", "FIGHTER,0") for skill in your_skills):
                 chance -= 3
-            if ("graceful" or "good hunter" or "good fighter") in your_skills:
+            if any(skill in ("GRACE,1", "HUNTER,1", "FIGHTER,1") for skill in your_skills):
                 chance -= 7
-            if ("elegant" or "great hunter" or "formidable fighter") in your_skills:
+            if any(skill in ("GRACE,2", "HUNTER,2", "FIGHTER,2") for skill in your_skills):
                 chance -= 11
-            if (
-                "radiates elegance" or "renowned hunter" or "unusually strong fighter"
-            ) in your_skills:
+            if any(skill in ("GRACE,3", "HUNTER,3", "FIGHTER,3") for skill in your_skills):
                 chance -= 15
             if you.status.rank == CatRank.WARRIOR and you_healthy:
                 chance -= 23
@@ -1547,13 +1543,13 @@ class MurderScreen(Screens):
             if not you.status.rank.is_any_adult_warrior_like_rank():
                 chance += 10
 
-            if "avid play-fighter" in their_skills:
+            if "FIGHTER,0" in their_skills:
                 chance += 8
-            if "good fighter" in their_skills:
+            if "FIGHTER,1" in their_skills:
                 chance += 12
-            if "formidable fighter" in their_skills:
+            if "FIGHTER,2" in their_skills:
                 chance += 18
-            if "unusually strong fighter" in their_skills:
+            if "FIGHTER,3" in their_skills:
                 chance += 25
 
             if self.location == "camp":
@@ -1563,20 +1559,20 @@ class MurderScreen(Screens):
 
         if self.method == "accident":
             acc_skills_lvl_1 = [
-                "curious wanderer",
-                "good with directions",
-                "constantly climbing",
+                "EXPLORER,0",
+                "NAVIGATOR,0",
+                "CLIMBER,0",
             ]
             acc_skills_lvl_2 = [
-                "knowledgeable explorer",
-                "good navigator",
-                "good climber",
+                "EXPLORER,1",
+                "NAVIGATOR,1",
+                "CLIMBER,1",
             ]
-            acc_skills_lvl_3 = ["brave pathfinder", "great navigator", "great climber"]
+            acc_skills_lvl_3 = ["EXPLORER,2", "NAVIGATOR,2", "CLIMBER,2"]
             acc_skills_lvl_4 = [
-                "master of territories",
-                "pathfinder",
-                "impressive climber",
+                "EXPLORER,3",
+                "NAVIGATOR,3",
+                "CLIMBER,3",
             ]
 
             if any(skill in acc_skills_lvl_1 for skill in your_skills):
@@ -1600,10 +1596,10 @@ class MurderScreen(Screens):
                 chance += 11
 
         if self.method == "predator":
-            pred_skills_lvl_1 = ["other-cat-ly whisperer", "mossball hunter"]
-            pred_skills_lvl_2 = ["dog-whisperer", "good hunter"]
-            pred_skills_lvl_3 = ["multilingual", "great hunter"]
-            pred_skills_lvl_4 = ["listener of all voices", "renowned hunter"]
+            pred_skills_lvl_1 = ["LANGUAGE,0", "HUNTER,0"]
+            pred_skills_lvl_2 = ["LANGUAGE,1", "HUNTER,1"]
+            pred_skills_lvl_3 = ["LANGUAGE,2", "HUNTER,2"]
+            pred_skills_lvl_4 = ["LANGUAGE,3", "HUNTER,3"]
 
             if any(skill in pred_skills_lvl_1 for skill in your_skills):
                 chance += 5
@@ -1625,13 +1621,13 @@ class MurderScreen(Screens):
             if not you.status.rank.is_any_adult_warrior_like_rank():
                 chance += 15
 
-            if "avid play-fighter" in their_skills:
+            if "FIGHTER,0" in their_skills:
                 chance += 8
-            if "good fighter" in their_skills:
+            if "FIGHTER,1" in their_skills:
                 chance += 12
-            if "formidable fighter" in their_skills:
+            if "FIGHTER,2" in their_skills:
                 chance += 18
-            if "unusually strong fighter" in their_skills:
+            if "FIGHTER,3" in their_skills:
                 chance += 25
 
         if chance >= 95:
@@ -2819,23 +2815,23 @@ class MurderScreen(Screens):
     }
 
     murder_skills = [
-        "quick witted",
-        "avid play-fighter",
-        "oddly observant",
-        "never sits still",
+        "CLEVER,0",
+        "FIGHTER,0",
+        "SENSE,0",
+        "RUNNER,0",
     ]
-    good_murder_skills = ["clever", "good fighter", "natural intuition", "fast runner"]
+    good_murder_skills = ["CLEVER,1", "FIGHTER,1", "SENSE,1", "RUNNER,1"]
     great_murder_skills = [
-        "very clever",
-        "formidable fighter",
-        "keen eye",
-        "incredible runner",
+        "CLEVER,2",
+        "FIGHTER,2",
+        "SENSE,2",
+        "RUNNER,2",
     ]
     best_murder_skills = [
-        "incredibly clever",
-        "unusually strong fighter",
-        "unnatural senses",
-        "fast as the wind",
+        "CLEVER,3",
+        "FIGHTER,3",
+        "SENSE,3",
+        "RUNNER,3",
     ]
 
     def get_kill(self, you, cat_to_murder, accomplice, accompliced):
@@ -2966,24 +2962,24 @@ class MurderScreen(Screens):
             chance -= 5
 
         victim_skills_lvl1 = [
-            "watchful",
-            "lives in groups",
-            "interested in oddities",
-            "fascinated by prophecies",
+            "GUARDIAN,0",
+            "COOPERATIVE,0",
+            "OMEN,0",
+            "PROPHET,0",
         ]
         victim_skills_lvl2 = [
-            "good guard",
-            "good sport",
-            "omen seeker",
-            "prophecy seeker",
+            "GUARDIAN,1",
+            "COOPERATIVE,1",
+            "OMEN,1",
+            "PROPHET,1",
         ]
         victim_skills_lvl3 = [
-            "great guard",
-            "team player",
-            "omen sense",
-            "prophecy interpreter",
+            "GUARDIAN,2",
+            "COOPERATIVE,2",
+            "OMEN,2",
+            "PROPHET,2",
         ]
-        victim_skills_lvl4 = ["guardian", "insider", "omen sight", "prophet"]
+        victim_skills_lvl4 = ["GUARDIAN,3", "COOPERATIVE,3", "OMEN,3", "PROPHET,3"]
 
         if any(skill in victim_skills_lvl1 for skill in their_skills):
             chance -= 5
@@ -2995,13 +2991,13 @@ class MurderScreen(Screens):
             chance -= 20
 
         if self.location != "camp":
-            if "picky nest builder" in their_skills:
+            if "CAMP,0" in their_skills:
                 chance -= 3
-            if "steady paws" in their_skills:
+            if "CAMP,1" in their_skills:
                 chance -= 7
-            if "den builder" in their_skills:
+            if "CAMP,2" in their_skills:
                 chance -= 11
-            if "campkeeper" in their_skills:
+            if "CAMP,3" in their_skills:
                 chance -= 15
 
         if (
@@ -3045,17 +3041,13 @@ class MurderScreen(Screens):
             if you.joined_df:
                 chance += 15
 
-            if (
-                "steps lightly" or "mossball hunter" or "avid play-fighter"
-            ) in your_skills:
+            if any(skill in ("GRACE,0", "HUNTER,0", "FIGHTER,0") for skill in your_skills):
                 chance += 3
-            if ("graceful" or "good hunter" or "good fighter") in your_skills:
+            if any(skill in ("GRACE,1", "HUNTER,1", "FIGHTER,1") for skill in your_skills):
                 chance += 7
-            if ("elegant" or "great hunter" or "formidable fighter") in your_skills:
+            if any(skill in ("GRACE,2", "HUNTER,2", "FIGHTER,2") for skill in your_skills):
                 chance += 11
-            if (
-                "radiates elegance" or "renowned hunter" or "unusually strong fighter"
-            ) in your_skills:
+            if any(skill in ("GRACE,3", "HUNTER,3", "FIGHTER,3") for skill in your_skills):
                 chance += 15
 
             if you.status.rank == CatRank.WARRIOR:
@@ -3076,13 +3068,13 @@ class MurderScreen(Screens):
             if not you.status.rank.is_any_adult_warrior_like_rank():
                 chance -= 10
 
-            if "avid play-fighter" in their_skills:
+            if "FIGHTER,0" in their_skills:
                 chance -= 3
-            if "good fighter" in their_skills:
+            if "FIGHTER,1" in their_skills:
                 chance -= 7
-            if "formidable fighter" in their_skills:
+            if "FIGHTER,2" in their_skills:
                 chance -= 11
-            if "unusually strong fighter" in their_skills:
+            if "FIGHTER,3" in their_skills:
                 chance -= 15
 
             if self.location == "camp":
@@ -3125,20 +3117,20 @@ class MurderScreen(Screens):
                 chance += 10
 
             acc_skills_lvl_1 = [
-                "curious wanderer",
-                "good with directions",
-                "constantly climbing",
+                "EXPLORER,0",
+                "NAVIGATOR,0",
+                "CLIMBER,0",
             ]
             acc_skills_lvl_2 = [
-                "knowledgeable explorer",
-                "good navigator",
-                "good climber",
+                "EXPLORER,1",
+                "NAVIGATOR,1",
+                "CLIMBER,1",
             ]
-            acc_skills_lvl_3 = ["brave pathfinder", "great navigator", "great climber"]
+            acc_skills_lvl_3 = ["EXPLORER,2", "NAVIGATOR,2", "CLIMBER,2"]
             acc_skills_lvl_4 = [
-                "master of territories",
-                "pathfinder",
-                "impressive climber",
+                "EXPLORER,3",
+                "NAVIGATOR,3",
+                "CLIMBER,3",
             ]
 
             if any(skill in acc_skills_lvl_1 for skill in your_skills):
@@ -3191,13 +3183,13 @@ class MurderScreen(Screens):
             chance += 20
             if accomplice and accompliced:
                 chance += 10
-                if "other-cat-ly whisperer" in accomp_skills:
+                if "LANGUAGE,0" in accomp_skills:
                     chance += 5
-                if "dog-whisperer" in accomp_skills:
+                if "LANGUAGE,1" in accomp_skills:
                     chance += 10
-                if "multilingual" in accomp_skills:
+                if "LANGUAGE,2" in accomp_skills:
                     chance += 15
-                if "listener of all voices" in accomp_skills:
+                if "LANGUAGE,3" in accomp_skills:
                     chance += 20
 
             if cat_to_murder.moons < 6:
@@ -3205,13 +3197,13 @@ class MurderScreen(Screens):
             if self.location in ["territory", "border"]:
                 chance += 15
 
-            if "other-cat-ly whisperer" in your_skills:
+            if "LANGUAGE,0" in your_skills:
                 chance += 5
-            if "dog-whisperer" in your_skills:
+            if "LANGUAGE,1" in your_skills:
                 chance += 10
-            if "multilingual" in your_skills:
+            if "LANGUAGE,2" in your_skills:
                 chance += 15
-            if "listener of all voices" in your_skills:
+            if "LANGUAGE,3" in your_skills:
                 chance += 20
 
             # lowers chances
@@ -3222,34 +3214,34 @@ class MurderScreen(Screens):
             if not you.status.rank.is_any_adult_warrior_like_rank():
                 chance -= 15
 
-            if "watchful" in their_skills:
+            if "GUARDIAN,0" in their_skills:
                 chance -= 7
-            if "good guard" in their_skills:
+            if "GUARDIAN,1" in their_skills:
                 chance -= 11
-            if "great guard" in their_skills:
+            if "GUARDIAN,2" in their_skills:
                 chance -= 16
-            if "guardian" in their_skills:
+            if "GUARDIAN,3" in their_skills:
                 chance -= 23
 
-            if "avid play-fighter" in their_skills:
+            if "FIGHTER,0" in their_skills:
                 chance -= 3
-            if "good fighter" in their_skills:
+            if "FIGHTER,1" in their_skills:
                 chance -= 8
-            if "formidable fighter" in their_skills:
+            if "FIGHTER,2" in their_skills:
                 chance -= 13
-            if "unusually strong fighter" in their_skills:
+            if "FIGHTER,3" in their_skills:
                 chance -= 18
 
             if self.location == "camp":
                 chance -= 10
 
-            if "other-cat-ly whisperer" in their_skills:
+            if "LANGUAGE,0" in their_skills:
                 chance += 5
-            if "dog-whisperer" in their_skills:
+            if "LANGUAGE,1" in their_skills:
                 chance += 10
-            if "multilingual" in their_skills:
+            if "LANGUAGE,2" in their_skills:
                 chance += 15
-            if "listener of all voices" in their_skills:
+            if "LANGUAGE,3" in their_skills:
                 chance += 20
 
         if you.moons < 6:

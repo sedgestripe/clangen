@@ -388,6 +388,7 @@ class Clan:
         self.all_other_clans = []
 
         self.your_cat = your_cat
+        switch_set_value(Switch.change_group, None)
         if unborn:
             self.your_cat.moons = -1
             self.your_cat.parent1 = None
@@ -1167,6 +1168,7 @@ class Clan:
         """
 
         version_info = None
+        switch_set_value(Switch.change_group, None)
         game.reset_used_group_IDs()
         if os.path.exists(
             get_save_dir() + "/" + switch_get_value(Switch.clan_list)[0] + "clan.json"
