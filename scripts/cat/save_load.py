@@ -178,7 +178,6 @@ _LIST_REF_FIELDS = (
     "faded_offspring",
 )
 
-# todo get rid of dead rels
 def prune_dead_relationships(cat_class: Type["Cat"]):
     resolvable = set(cat_class.all_cats.keys()) | set(get_faded_ids())
 
@@ -198,8 +197,6 @@ def prune_dead_relationships(cat_class: Type["Cat"]):
                 pruned += len(value) - len(cleaned)
                 setattr(cat, field, cleaned)
 
-    if pruned:
-        print("DELETE DELETE")
     return pruned
 
 
