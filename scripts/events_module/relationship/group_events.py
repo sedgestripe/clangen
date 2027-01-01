@@ -42,7 +42,7 @@ class GroupEvents:
         for cat_amount in os.listdir(
             os.path.join("resources", "lang", i18n.config.get("fallback"), directory)
         ):  # use the fallback path because English strings will always exist or something has gone DREADFULLY wrong
-            if cat_amount == "group_types.json":
+            if not cat_amount.isdigit():
                 continue
             cls.GROUP_INTERACTION_MASTER_DICT[cat_amount] = {}
             for file in ("positive.json", "negative.json"):
