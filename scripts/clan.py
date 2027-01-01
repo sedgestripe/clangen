@@ -24,6 +24,7 @@ from scripts.cat.save_load import (
     save_cats,
     get_faded_ids,
     load_faded_cat_ids,
+    prune_dead_relationships,
 )
 from scripts.game_structure.game.settings import game_setting_get
 from scripts.clan_package.settings import save_clan_settings, load_clan_settings, get_clan_setting
@@ -155,6 +156,7 @@ class Clan:
         self.followingsc = followingsc
         
         self.your_cat = your_cat
+        switch_set_value(Switch.change_group, None)
         self.murdered = {}
         self.exile_return = False
         self.affair = False
@@ -937,6 +939,8 @@ class Clan:
 
         # Patrolled cats
         clan_data["patrolled_cats"] = [str(i) for i in game.patrolled]
+        # LG
+        clan_data["dated_cats"] = [str(i) for i in game.dated_cats]
 
         # OTHER CLANS
         clan_data["other_clans"] = [vars(i) for i in self.all_other_clans]
@@ -992,6 +996,7 @@ class Clan:
         """
 
         version_info = None
+        switch_set_value(Switch.change_group, None)
         game.reset_used_group_IDs()
         if os.path.exists(
             get_save_dir() + "/" + switch_get_value(Switch.clan_list)[0] + "clan.json"
@@ -1178,6 +1183,17 @@ class Clan:
         if len(sections) > 4:
             if demon_info in Cat.all_cats:
                 game.clan.demon = Cat.all_cats[demon_info]
+                game.clan.add_cat(game.clan.demon)
+            else:
+                game.clan.demon = Cat(
+                    status_dict={
+                        "rank": choice(
+                            (CatRank.WARRIOR, CatRank.WARRIOR, CatRank.ELDER)
+                        ),
+                        "group_ID": CatGroup.DARK_FOREST_ID,
+                    }
+                )
+                game.clan.demon.dead = True
                 game.clan.add_cat(game.clan.demon)
         else:
             game.clan.demon = Cat(
@@ -1414,30 +1430,30 @@ class Clan:
 
             # LG
             # correct for new lifegen groups
-            if game.used_group_IDs['5'] != CatGroup.ROGUE_GROUP:
-                game.used_group_IDs['5'] = CatGroup.ROGUE_GROUP
-            if game.used_group_IDs['6'] != CatGroup.LONER_GROUP:
-                game.used_group_IDs['6'] = CatGroup.LONER_GROUP
-            if game.used_group_IDs['7'] != CatGroup.HOUSEHOLD:
-                game.used_group_IDs['7'] = CatGroup.HOUSEHOLD
+            lifegen_groups = {
+                "5": CatGroup.ROGUE_GROUP,
+                "6": CatGroup.LONER_GROUP,
+                "7": CatGroup.HOUSEHOLD,
+            }
+            # only saves from before those groups existed need converting
+            if any(
+                game.used_group_IDs.get(ID) != group
+                for ID, group in lifegen_groups.items()
+            ):
+                game.used_group_IDs.update(lifegen_groups)
 
-            # fix clan IDs. so otherclans with 5, 6, or 7 as their id will move down the list
-            # to make room for the above ones ^^
-            count = 0
-            for other_clan in game.clan.all_other_clans:
-                count += 1
-                if (
-                    other_clan.group_ID in game.used_group_IDs and
-                    game.used_group_IDs[other_clan.group_ID] != other_clan
-                    ):
-                    # generate the new ID. adds to the last number in the existing list (7)
-                    new_group_id = 7 + count
-                    other_clan.group_ID = str(new_group_id)
-                    
-                    # now add to game used IDs
-                    game.used_group_IDs.update({str(new_group_id): CatGroup.OTHER_CLAN})
+                # fix clan IDs. so otherclans with 5, 6, or 7 as their id will move down the list
+                # to make room for the above ones ^^
+                new_IDs = {ID: "8" for ID in lifegen_groups}
+                for new_ID, other_clan in enumerate(game.clan.all_other_clans, start=8):
+                    new_IDs[other_clan.group_ID] = str(new_ID)
+                    other_clan.group_ID = str(new_ID)
+                    game.used_group_IDs[str(new_ID)] = CatGroup.OTHER_CLAN
+                game.clan.other_clan_IDs = [
+                    other_clan.group_ID for other_clan in game.clan.all_other_clans
+                ]
 
-            self.convert_group_IDs()
+                self.convert_group_IDs(new_IDs)
             # ---
 
             for ID in game.used_group_IDs:
@@ -1454,6 +1470,8 @@ class Clan:
             game.clan.war = clan_data["war"]
 
         load_faded_cat_ids(clan_data["clanname"])
+
+        prune_dead_relationships(Cat)
 
         game.clan.last_focus_change = clan_data.get("last_focus_change")
         game.clan.clans_in_focus = clan_data.get("clans_in_focus", [])
@@ -1498,7 +1516,6 @@ class Clan:
         self.load_herb_supply(game.clan)
         self.load_future_events(game.clan)
         self.load_disaster(game.clan)
-        self.load_accessories()
         if game.clan.game_mode != "classic":
             self.load_freshkill_pile(game.clan)
 
@@ -1544,7 +1561,7 @@ class Clan:
             if clan_data["focus_cat"] is None:
                 game.clan.focus_cat = None
             else:
-                game.clan.focus_cat = Cat.all_cats[clan_data["focus_cat"]]
+                game.clan.focus_cat = Cat.all_cats.get(clan_data["focus_cat"])
         
         switch_set_value(Switch.error_message, "")
 
@@ -1555,67 +1572,39 @@ class Clan:
             "source_build": clan_data.get("source_build"),
         }
     
-    def convert_group_IDs(self):
+    @staticmethod
+    def convert_group_IDs(new_IDs: dict):
         """
         LIFEGEN FUNCTION
         existing otherclan cats will now get a new group ID
         so otherclan cats from old saves dont randomly join rogue groups and stuff
+        :param new_IDs: dict of each old group ID and the ID that replaces it
         """
 
         for cat in Cat.all_cats_list:
-            for group_ID in ["5", "6", "7"]:
-                if cat.status.rank.is_any_clancat_rank():
-                    for group in cat.status.standing_history.copy():
-                        if group['group'] == group_ID:
-                            index = cat.status.standing_history.index(group)
-                            cat.status.standing_history.remove(group)
+            if not cat.status.rank.is_any_clancat_rank():
+                continue
+            for entry in cat.status.standing_history + cat.status.group_history:
+                entry["group"] = new_IDs.get(entry["group"], entry["group"])
 
-                            new_standing_block = {
-                                "group": "8",
-                                "standing": group["standing"],
-                                "near": group["near"]
-                            }
-                            cat.status.standing_history.insert(index, new_standing_block)
-                    for group in cat.status.group_history.copy():
-                        if group['group'] == group_ID:
-                            index = cat.status.group_history.index(group)
-                            cat.status.group_history.remove(group)
-
-                            new_group_block = {
-                                "group": "8",
-                                "rank": group["rank"],
-                                "moons_as": group["moons_as"]
-                            }
-                            cat.status.group_history.insert(index, new_group_block)
-    
-    def load_accessories(self):
+    @staticmethod
+    def load_accessories(cat) -> list:
         """
-        loads all accessories for cat inventories
+        loads all accessories the cat can wear
         when all accessories is toggled on
         """
-        if get_clan_setting('all accessories'):
-            for cat in Cat.all_cats_list:
-                if game_setting_get("lifegen_sprite_changes"):
-                    acc_list = Pelt.all_lifegen_accessories
-                else:
-                    acc_list = Pelt.all_clangen_accessories
-                
-                if "NOTAIL" in cat.pelt.scars or "HALFTAIL" in cat.pelt.scars:
-                    for acc in Pelt.tail_accessories:
-                        if acc in acc_list:
-                            try:
-                                acc_list.remove(acc)
-                            except ValueError:
-                                print(f'attempted to remove {acc} from possible acc list, but it was not in the list!')
-                # LG
-                if "NOPAW" in cat.pelt.scars:
-                    for acc in Pelt.paw_accessories:
-                        if acc in acc_list:
-                            try:
-                                acc_list.remove(acc)
-                            except ValueError:
-                                print(f'attempted to remove {acc} from possible acc list, but it was not in the list!')
-                return acc_list
+        if game_setting_get("lifegen_sprite_changes"):
+            acc_list = Pelt.all_lifegen_accessories
+        else:
+            acc_list = Pelt.all_clangen_accessories
+
+        missing_part_accs = []
+        if "NOTAIL" in cat.pelt.scars or "HALFTAIL" in cat.pelt.scars:
+            missing_part_accs.extend(Pelt.tail_accessories)
+        if "NOPAW" in cat.pelt.scars:
+            missing_part_accs.extend(Pelt.paw_accessories)
+
+        return [acc for acc in acc_list if acc not in missing_part_accs]
 
     def load_pregnancy(self, clan):
         """
@@ -2012,15 +2001,15 @@ class Clan:
                 statistics.median([i.personality.stability for i in all_other_cats])
             )
 
+        if not leader and not deputy and not medicine_cats and not all_other_cats:
+            print("returned default temper: stoic, observant")
+            return "stoic", "observant"
+
         # mean of [leader, leader, leader, deputy, deputy, medicine_cats, all_other_cats]
         clan_sociability = round(statistics.mean(sociability_list))
         clan_aggression = round(statistics.mean(aggression_list))
         clan_lawfulness = round(statistics.mean(lawfulness_list))
         clan_stability = round(statistics.mean(stability_list))
-
-        if not leader and not deputy and not all_other_cats:
-            print("returned default temper: stoic, observant")
-            return "stoic", "observant"
 
         return get_temper_alignment(
             clan_sociability, clan_aggression, clan_lawfulness, clan_stability

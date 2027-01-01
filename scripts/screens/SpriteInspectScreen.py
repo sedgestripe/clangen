@@ -124,7 +124,8 @@ class SpriteInspectScreen(Screens):
                 self.make_cat_image()
                 self.update_checkboxes()
             elif event.ui_element == self.cat_elements["favourite_button"]:
-                self.the_cat.favourite = not self.the_cat.favourite
+                # LG: favourites are numbered 0-3
+                self.the_cat.favourite = 0 if self.the_cat.favourite else 1
                 self.cat_elements["favourite_button"].change_object_id(
                     "#fav_star" if self.the_cat.favourite else "#not_fav_star"
                 )

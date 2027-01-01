@@ -306,6 +306,8 @@ class ChooseRebornScreen(Screens):
     def change_cat(self, new_mentor=None):
         game.cur_events_list.clear()
         game.clan.your_cat = new_mentor
+        # the old cat's plans to change groups aren't the new cat's
+        switch_set_value(Switch.change_group, None)
 
         # resetting talked_to so the new MC can talk to a cat
         # the old one previously talked to in the same moon

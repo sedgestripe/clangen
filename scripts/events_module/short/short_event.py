@@ -268,6 +268,10 @@ class ShortEvent:
             if self.handle_accessories() is False:
                 return
 
+        # update gender before relationships
+        if self.new_gender:
+            self.handle_transition()
+
         # change relationships before killing anyone
         if self.relationships:
             # we're doing this here to make sure rel logs get adjusted text
@@ -310,10 +314,6 @@ class ShortEvent:
                 trust=-30,
             )
 
-        # update gender
-        if self.new_gender:
-            self.handle_transition()
-
         # kill cats
         self.handle_death()
 
@@ -325,14 +325,37 @@ class ShortEvent:
 
         # handle murder reveals
         if "murder_reveal" in self.sub_type or "hidden_murder_reveal" in self.sub_type:
+            no_shun = "LIFEGEN_no_shun" in self.sub_type
             clan_reveal = "clan_wide" in self.tags
+
+            if not clan_reveal and not no_shun and self.random_cat:
+                if not randrange(2):
+                    clan_reveal = True
+                    self.additional_event_text = (
+                        f"{self.random_cat.name} has told the Clan about "
+                        f"{self.main_cat.name}'s crime."
+                    )
+                else:
+                    self.additional_event_text = (
+                        f"{self.random_cat.name} has decided to keep "
+                        f"{self.main_cat.name}'s secret."
+                    )
+
+            should_shun = clan_reveal and not no_shun
             self.main_cat.history.reveal_murder(
                 victim=self.victim_cat,
                 murderer_id=self.main_cat.ID,
                 clan_reveal=clan_reveal,
-                aware_individuals=[self.random_cat.ID],
-                shunned_cat=self.main_cat if clan_reveal else None,
+                aware_individuals=[self.random_cat.ID] if self.random_cat else [],
+                shunned_cat=self.main_cat if should_shun else None,
             )
+
+            if should_shun:
+                demotion_text = self.main_cat.shunned_demotion()
+                if demotion_text:
+                    self.additional_event_text = (
+                        f"{self.additional_event_text} {demotion_text}".strip()
+                    )
 
         # change outsider rep
         if self.outsider:
@@ -769,15 +792,16 @@ class ShortEvent:
             # new_cat history
             for abbr in block["cats"]:
                 if "n_c" in abbr:
-                    for i, new_cat_objects in enumerate(self.new_cats):
-                        if new_cat_objects[i].dead:
+                    index = int(abbr.replace("n_c:", ""))
+                    for new_cat in self.new_cats[index]:
+                        if new_cat.dead:
                             death_history = history_text_adjust(
                                 block.get("death"),
                                 self.other_clan_name,
                                 game.clan,
                                 self.random_cat,
                             )
-                            new_cat_objects[i].history.add_death(
+                            new_cat.history.add_death(
                                 death_history, other_cat=self.random_cat
                             )
 
@@ -822,12 +846,11 @@ class ShortEvent:
 
                 # NEW CATS
                 elif "n_c" in abbr:
-                    for i, new_cat_objects in enumerate(self.new_cats):
+                    index = int(abbr.replace("n_c:", ""))
+                    for new_cat in self.new_cats[index]:
                         injury = choice(possible_injuries)
-                        new_cat_objects[i].get_injured(
-                            injury, potential_scars=potential_scars
-                        )
-                        self.handle_injury_history(new_cat_objects[i], abbr, injury)
+                        new_cat.get_injured(injury, potential_scars=potential_scars)
+                        self.handle_injury_history(new_cat, abbr, injury)
 
     def handle_injury_history(self, cat, cat_abbr, injury=None):
         """
@@ -856,15 +879,22 @@ class ShortEvent:
                 if "scar" not in block:
                     return
                 elif cat_abbr in block["cats"]:
-                    possible_scar = history_text_adjust(
-                        block["scar"], self.other_clan_name, game.clan, self.random_cat
-                    )
-                    possible_death = history_text_adjust(
-                        block["death"],
-                        self.other_clan_name,
-                        game.clan,
-                        self.random_cat,
-                    )
+                    possible_scar = ""
+                    possible_death = ""
+                    if "scar" in block:
+                        possible_scar = history_text_adjust(
+                            block["scar"],
+                            self.other_clan_name,
+                            game.clan,
+                            self.random_cat,
+                        )
+                    if "death" in block:
+                        possible_death = history_text_adjust(
+                            block["death"],
+                            self.other_clan_name,
+                            game.clan,
+                            self.random_cat,
+                        )
                     if possible_scar or possible_death:
                         cat.history.add_possible_history(
                             injury,

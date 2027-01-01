@@ -288,7 +288,7 @@
                 ]
             },
             {
-                "text": "Eagerly you settle in with r_c:0 and beg to hear the story of {PRONOUN/r_c:0/poss} part in the battle with o_c! It's a tale full of bravery, danger, and r_c:0 even shows off a skill from that battle for you!",
+                "text": "Eagerly you settle in with r_c:0 and beg to hear the story of {PRONOUN/r_c:0/poss} part in the battle with o_c_n! It's a tale full of bravery, danger, and r_c:0 even shows off a skill from that battle for you!",
                 "exp": 10,
                 "frequency": 4,
                 "stat_trait": [

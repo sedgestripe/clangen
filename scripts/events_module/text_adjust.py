@@ -309,17 +309,19 @@ def ongoing_event_text_adjust(Cat, text, clan=None, other_clan_name=None):
     :param other_clan_name: the other Clan's name if another Clan is involved
     """
     cat_dict = {}
-    if "lead_name" in text:
+    if "lead_name" in text and game.clan.leader:
         kitty = Cat.fetch_cat(game.clan.leader)
         cat_dict["lead_name"] = (str(kitty.name), choice(kitty.pronouns))
-    if "dep_name" in text:
+    if "dep_name" in text and game.clan.deputy:
         kitty = Cat.fetch_cat(game.clan.deputy)
         cat_dict["dep_name"] = (str(kitty.name), choice(kitty.pronouns))
     if "med_name" in text:
-        kitty = choice(
-            find_alive_cats_with_rank(Cat, [CatRank.MEDICINE_CAT], working=True)
-        )
-        cat_dict["med_name"] = (str(kitty.name), choice(kitty.pronouns))
+        meds = find_alive_cats_with_rank(
+            Cat, [CatRank.MEDICINE_CAT], working=True
+        ) or find_alive_cats_with_rank(Cat, [CatRank.MEDICINE_CAT])
+        if meds:
+            kitty = choice(meds)
+            cat_dict["med_name"] = (str(kitty.name), choice(kitty.pronouns))
 
     if cat_dict:
         text = process_text(text, cat_dict)
@@ -482,21 +484,23 @@ def event_text_adjust(
         replace_dict["mur_c"] = (str(victim_cat.name), get_pronouns(victim_cat))
 
     # lead_name
-    if "lead_name" in text:
+    if "lead_name" in text and game.clan.leader:
         leader = Cat.fetch_cat(game.clan.leader)
         replace_dict["lead_name"] = (str(leader.name), choice(leader.pronouns))
 
     # dep_name
-    if "dep_name" in text:
+    if "dep_name" in text and game.clan.deputy:
         deputy = Cat.fetch_cat(game.clan.deputy)
         replace_dict["dep_name"] = (str(deputy.name), choice(deputy.pronouns))
 
     # med_name
     if "med_name" in text:
-        med = choice(
-            find_alive_cats_with_rank(Cat, [CatRank.MEDICINE_CAT], working=True)
-        )
-        replace_dict["med_name"] = (str(med.name), choice(med.pronouns))
+        meds = find_alive_cats_with_rank(
+            Cat, [CatRank.MEDICINE_CAT], working=True
+        ) or find_alive_cats_with_rank(Cat, [CatRank.MEDICINE_CAT])
+        if meds:
+            med = choice(meds)
+            replace_dict["med_name"] = (str(med.name), choice(med.pronouns))
 
     # assign all names and pronouns
     if replace_dict:
@@ -536,6 +540,10 @@ def event_text_adjust(
         text = _replace_clan_name(
             text, "c_n", i18n.t("general.clan", name=str(clan_name))
         )
+
+    # war enemy Clan
+    if "w_c" in text and game.clan and game.clan.war.get("enemy"):
+        text = text.replace("w_c", str(game.clan.war["enemy"]))
 
     # prey lists
     text = adjust_prey_abbr(text)

@@ -548,7 +548,11 @@ class MakeClanScreen(Screens):
 
             while self.your_cat.name.prefix.lower() == self.your_cat.name.suffix:
                 print("Prefix and suffix are the same, rerolling suffix...")
-                self.your_cat.name.give_suffix(self.your_cat.pelt, game.clan.biome, None)
+                # no biome has been picked yet when making a brand new Clan
+                biome = game.clan.biome if game.clan else None
+                self.your_cat.name.give_suffix(
+                    self.your_cat.pelt.name, biome, self.your_cat.pelt.tortie_pattern
+                )
 
             if switch_get_value(Switch.customise_new_life):
                 self.open_clan_saved_screen()
@@ -4592,6 +4596,8 @@ class MakeClanScreen(Screens):
             self.your_cat.create_inheritance_new_cat()
             game.clan.your_cat = self.your_cat
             game.clan.your_cat.moons = -1
+            # the old cat's plans to change groups aren't the new cat's
+            switch_set_value(Switch.change_group, None)
             game.clan.add_cat(game.clan.your_cat)
             self.delete_example_cats()
             return

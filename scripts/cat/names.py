@@ -65,7 +65,7 @@ class Name:
                 for new_name in new_names:
                     if new_name != "":
                         if new_name.startswith("-"):
-                            del names_dict["special_suffixes"][new_name[1:]]
+                            names_dict["special_suffixes"].pop(new_name[1:], None)
                         elif ":" in new_name:
                             _tmp = new_name.split(":")
                             names_dict["special_suffixes"][_tmp[0]] = _tmp[1]

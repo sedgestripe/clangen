@@ -3041,7 +3041,7 @@
             {
                 "text": "It makes you nervous, but your mentor would want you to check it out. Making sure to keep a safe distance, you stare down at the flames, watching for a moment to make sure the fire doesn't get any larger, before you walk back to r_c:0, leaving just as a few other Dark Forest cats go to check out the already sputtering flames.  ",
                 "exp": 20,
-                "frequency": 10
+                "frequency": 4
             },
             {
                 "text": "Even though the idea of a fire in a place like the Dark Forest sets you on edge, it's difficult to deny your curiosity. Following the noise, you soon catch sight of the small, flickering flames, somehow burning, even here. You settle nearby, the normal fear a fire would bring receding somewhat. Once the fire dies down, you go to investigate, waking up in your nest, paws covered in still-warm ash.",
@@ -3637,43 +3637,6 @@
                     "frequency": 4,
                     "can_have_stat": ["any"],
                     "stat_residence": ["living"]
-                }
-            ]
-        },
-        {
-            "patrol_id": "test_abbrevs_patrol",
-            "biome": [
-                "any"
-            ],
-            "season": [
-                "any"
-            ],
-            "types": [
-                "lifegen"
-            ],
-            "tags": [],
-            "random_cats": {
-                "r_c:0": {}
-            },
-            "patrol_art": "life_df_og11",
-            "min_cats": 2,
-            "max_cats": 2,
-            "frequency": 4,
-            "intro_text": "You walk into the Dark Forest with r_c and run into r_c:0.",
-            "decline_text": "Never mind. You leave r_c:0 alone.",
-            "chance_of_success": 60,
-            "success_outcomes": [
-                {
-                    "text": "r_c:0 says hi to you and r_c.",
-                    "exp": 10,
-                    "frequency": 4
-                }
-            ],
-            "fail_outcomes": [
-                {
-                    "text": "r_c:0 ignores you and r_c.",
-                    "exp": 0,
-                    "frequency": 4
                 }
             ]
         }

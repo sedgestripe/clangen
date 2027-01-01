@@ -74,7 +74,12 @@ def get_additional_lang_list() -> Dict:
             "r",
             encoding="utf-8",
         ) as lang_file:
-            additional_lang_list = ujson.loads(lang_file.read())
+            additional_lang_list = {
+                lang: native_name
+                for lang, native_name in ujson.loads(lang_file.read()).items()
+                # only offer languages that have been added to the game
+                if os.path.isdir(os.path.join("resources", "lang", lang))
+            }
     return additional_lang_list
 
 

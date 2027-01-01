@@ -814,6 +814,10 @@ class Patrol:
         )
         has_mentor = {"general": general_mentor_checks, **app_number_mentor_checks}
 
+        # LG: cats in the afterlife are only picked if their residence is asked for
+        your_cat_constraints = {"residence": ["any"]} if game.clan.your_cat.dead else {}
+        cleared_used_patrols = False
+
         # makes sure that it grabs patrols in the correct biomes, season, with the correct number of cats
         while not filtered_patrols:
             for patrol in possible_patrols:
@@ -834,7 +838,13 @@ class Patrol:
                 patrol.chosen_lifegen_cats = []
                 if patrol.lifegen_cat_constraints:
                     cat_dict = choose_random_cats(
-                        cats_block=patrol.lifegen_cat_constraints,
+                        cats_block={
+                            **patrol.lifegen_cat_constraints,
+                            "y_c": {
+                                **your_cat_constraints,
+                                **patrol.lifegen_cat_constraints.get("y_c", {}),
+                            },
+                        },
                         rel_block=patrol.lifegen_relationship_constraints if patrol.lifegen_relationship_constraints else [],
                         your_cat=game.clan.your_cat,
                         the_cat=None,
@@ -984,8 +994,16 @@ class Patrol:
 
                 # cruel season tag check
                 if "cruel_season" in patrol.tags:
-                    if game.clan and game.clan.game_mode != "cruel_season":
+                    if game.clan and game.clan.game_mode != "cruel season":
                         continue
+
+                # LG
+                if not self._can_be_finished(patrol):
+                    if self.debug_patrol and self.debug_patrol == patrol.patrol_id:
+                        print(
+                            "DEBUG: requested patrol does not meet constraints (no outcome suits this group)"
+                        )
+                    continue
 
                 if "romance" in patrol.tags:
                     romantic_patrols.append(patrol)
@@ -996,6 +1014,10 @@ class Patrol:
             if not filtered_patrols:
                 # if we've circled back around to 4 then we need to reset the used patrols
                 if 4 in used_frequencies and chosen_frequency == 4:
+                    # LG: nothing suits this group, even with every patrol available
+                    if cleared_used_patrols:
+                        break
+                    cleared_used_patrols = True
                     self.used_patrols.clear()
                     used_frequencies.clear()
                 else:
@@ -1009,12 +1031,47 @@ class Patrol:
 
         return filtered_patrols, romantic_patrols
 
+    def _can_be_finished(self, patrol: PatrolEvent) -> bool:
+        """
+        LG: checks that the patrol has an outcome for this group whatever the player
+        picks, and that the cats it names exist
+        """
+        # the outcomes look for their stat cats in the current patrol
+        self.patrol_event = patrol
+
+        paths = [(patrol.success_outcomes, patrol.fail_outcomes)]
+        if patrol.antag_success_outcomes or patrol.antag_fail_outcomes:
+            paths.append((patrol.antag_success_outcomes, patrol.antag_fail_outcomes))
+
+        texts = [patrol.intro_text, patrol.decline_text]
+        for path in paths:
+            for outcomes in path:
+                if not PatrolOutcome.has_allowed_outcome(outcomes, self):
+                    return False
+                texts.extend(outcome.text for outcome in outcomes)
+
+        for abbrev, cat in (
+            ("lead_name", game.clan.leader),
+            ("dep_name", game.clan.deputy),
+        ):
+            if not cat and any(abbrev in text for text in texts if text):
+                return False
+
+        return True
+
     def get_filtered_patrols(
         self, possible_patrols, biome, camp, current_season, patrol_type
     ):
         filtered_patrols, romantic_patrols = self._filter_patrols(
             possible_patrols, biome, camp, current_season, patrol_type
         )
+
+        # LG: herb patrols don't suit every group, such as a medicine cat apprentice
+        # who's only joined by a queen. they get a regular patrol instead
+        if not filtered_patrols and patrol_type == "med":
+            filtered_patrols, romantic_patrols = self._filter_patrols(
+                possible_patrols, biome, camp, current_season, "general"
+            )
 
         if patrol_type == "herb_gathering":
             target_herbs = game.clan.herb_supply.sorted_by_need
@@ -1049,19 +1106,10 @@ class Patrol:
                     )
 
         if not filtered_patrols:
-            print(
-                "No normal patrols possible. Repeating filter with used patrols cleared."
+            # the patrol screen catches this and lets the player pick other cats
+            raise RuntimeError(
+                "No matching patrols found! This may be a localization issue."
             )
-            self.used_patrols.clear()
-            print("used patrols cleared", self.used_patrols)
-            filtered_patrols, romantic_patrols = self._filter_patrols(
-                possible_patrols, biome, camp, current_season, patrol_type
-            )
-
-            if not filtered_patrols:
-                raise Exception(
-                    "No matching patrols found! This may be a localization issue."
-                )
 
         return filtered_patrols, romantic_patrols
 

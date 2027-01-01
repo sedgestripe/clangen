@@ -21,6 +21,20 @@ from scripts.cat.constants import BACKSTORIES, PERMANENT
 from scripts.events_module.text_adjust import process_text, adjust_list_text
 
 
+def _lives_with_your_cat(cat) -> bool:
+    """
+    LG: Returns True if the given cat is in the same outsider group as your cat
+    """
+    your_cat = game.clan.your_cat
+    return bool(
+        your_cat
+        and not your_cat.dead
+        and your_cat.status.is_outsider
+        and your_cat.status.group_ID
+        and cat.status.group_ID == your_cat.status.group_ID
+    )
+
+
 def create_new_cat_block(
     Cat: Optional["Cat"],
     Relationship,
@@ -62,10 +76,14 @@ def create_new_cat_block(
             if index >= i:
                 continue
 
+            candidate_parent = event.new_cats[index][0]
+            if not candidate_parent.age.can_have_mate():
+                continue
+
             if parent1 is None:
-                parent1 = event.new_cats[index][0]
+                parent1 = candidate_parent
             else:
-                parent2 = event.new_cats[index][0]
+                parent2 = candidate_parent
 
         adoptive_indexes = [
             int(index) if index.isdigit() else index for index in adoptive_indexes
@@ -75,7 +93,12 @@ def create_new_cat_block(
                 index = f"n_c:{index}"
             if in_event_cats[index].ID not in adoptive_parents:
                 adoptive_parents.append(in_event_cats[index].ID)
-                adoptive_parents.extend(in_event_cats[index].mate)
+                for mate_id in in_event_cats[index].mate:
+                    mate = Cat.fetch_cat(mate_id)
+                    if not mate or not mate.status.alive_in_player_clan:
+                        continue
+                    if mate.ID not in adoptive_parents:
+                        adoptive_parents.append(mate.ID)
 
     # gather mates
     give_mates = []
@@ -313,6 +336,8 @@ def create_new_cat_block(
             and not i.status.is_exiled(CatGroup.PLAYER_CLAN_ID)
             and not i.dead
             and i not in in_event_cats.values()
+            and i is not game.clan.your_cat
+            and not _lives_with_your_cat(i)
         ]
         possible_outsiders = []
         for cat in existing_outsiders:

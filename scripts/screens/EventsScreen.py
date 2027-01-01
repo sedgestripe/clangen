@@ -141,6 +141,14 @@ class EventsScreen(Screens):
         self.first_opened = False
 
     def handle_event(self, event):
+        # LG: don't let anyone save or leave while the moon is still being skipped
+        if (
+            event.type in (pygame_gui.UI_BUTTON_PRESSED, pygame.KEYDOWN)
+            and self.events_thread is not None
+            and self.events_thread.is_alive()
+        ):
+            return
+
         # ON HOVER
         if event.type == pygame_gui.UI_BUTTON_ON_HOVERED:
             element = event.ui_element
@@ -180,9 +188,6 @@ class EventsScreen(Screens):
         ):  # everything else on button press to prevent blinking
             element = event.ui_element
             if element == self.timeskip_button:
-                # ensure we can't run the same timeskip multiple times
-                if self.events_thread is not None and self.events_thread.is_alive():
-                    return
                 if (
                     game.clan.your_cat.dead and
                     game.clan.your_cat.ID in game.just_died and

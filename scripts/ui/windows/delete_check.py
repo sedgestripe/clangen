@@ -1,5 +1,6 @@
 import os
 import shutil
+import stat
 
 import i18n
 import pygame
@@ -12,6 +13,21 @@ from scripts.screens.enums import GameScreen
 from scripts.ui.generate_button import get_button_dict, ButtonStyles
 from scripts.ui.windows.window_base_class import GameWindow
 from scripts.ui.scale import ui_scale
+
+
+def delete_save_folder(path: str):
+    """
+    Deletes a save folder and everything in it
+    """
+    if not os.path.isdir(path):
+        return
+
+    for folder, _, files in os.walk(path):
+        os.chmod(folder, stat.S_IRWXU)
+        for file in files:
+            os.chmod(os.path.join(folder, file), stat.S_IRWXU)
+
+    shutil.rmtree(path)
 
 
 class CheckDeletionWindow(GameWindow):
@@ -56,7 +72,7 @@ class CheckDeletionWindow(GameWindow):
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:
             if event.ui_element == self.delete_it_button:
                 rempath = get_save_dir() + "/" + self.clan_name
-                shutil.rmtree(rempath)
+                delete_save_folder(rempath)
                 if os.path.exists(rempath + "clan.json"):
                     os.remove(rempath + "clan.json")
                 elif os.path.exists(rempath + "clan.txt"):

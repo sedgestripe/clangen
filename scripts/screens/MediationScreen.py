@@ -286,6 +286,7 @@ class MediationScreen(Screens):
         if self.mediators:
             self.update_mediator_info()
         else:
+            self.update_list_cats()
             NoMediatorsWindow()
 
     def random_cat(self):
@@ -295,7 +296,7 @@ class MediationScreen(Screens):
             ]
         else:
             random_list = self.all_cats_list
-        return choice(random_list)
+        return choice(random_list) if random_list else None
 
     def update_mediator_info(self):
         for ele in self.mediator_elements:
@@ -372,10 +373,13 @@ class MediationScreen(Screens):
         self.update_list_cats()
 
     def update_list_cats(self):
+        mediator_ID = (
+            self.mediators[self.selected_mediator].ID if self.mediators else None
+        )
         self.all_cats_list = [
             i
             for i in Cat.all_cats_list
-            if (i.ID != self.mediators[self.selected_mediator].ID)
+            if i.ID != mediator_ID
             and i.status.alive_in_player_clan
             and i.moons > 0
         ]

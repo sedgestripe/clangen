@@ -726,7 +726,7 @@
         "frequency": 4,
         "faith_effect": -0.5,
         "event_text": [
-            "When a meeting with o_cClan goes south, m_c wonders whether the stars were looking out for {PRONOUN/m_c/object}.",
+            "When a meeting with another Clan goes south, m_c wonders whether the stars were looking out for {PRONOUN/m_c/object}.",
             "After angering a warrior from  c_n, m_c wonders whether being a mediator is the right path for {PRONOUN/m_c/object}.",
             "When m_c is unable to resolve a minor conflict between two cats, {PRONOUN/m_c/subject} {VERB/m_c/wonder/wonders} if being a mediator is really written in {PRONOUN/m_c/poss} future."
         ],

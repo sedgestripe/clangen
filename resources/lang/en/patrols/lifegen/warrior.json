@@ -670,7 +670,7 @@
                 "frequency": 4
             },
             {
-                "text": "Already imagining sickness sweeping through the camp, you quickly remove the offending piece, then diligently comb the rest of the fresh-kill pile and identify some more stale prey. l_n nods as {PRONOUN/l_n/subject} {VERB/l_n/pass/passes}, recognizing your effort.",
+                "text": "Already imagining sickness sweeping through the camp, you quickly remove the offending piece, then diligently comb the rest of the fresh-kill pile and identify some more stale prey. lead_name nods as {PRONOUN/lead_name/subject} {VERB/lead_name/pass/passes}, recognizing your effort.",
                 "exp": 10,
                 "frequency": 4,
                 "stat_trait": [

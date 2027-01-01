@@ -799,6 +799,7 @@ class Cat:
             grief_allowed
             and game.clan
             and self.status.get_last_living_group() == CatGroup.PLAYER_CLAN_ID
+            and not self.status.is_exiled(CatGroup.PLAYER_CLAN_ID)
         ):
             self.grief(body)
             game.dead_cats_to_grieve.append(self)
@@ -1081,7 +1082,7 @@ class Cat:
         self.status.add_to_group(new_group_ID=CatGroup.PLAYER_CLAN_ID, age=self.age)
 
         if game.clan:
-            game.clan.add_to_clan(self)
+            game.clan.add_cat(self)
 
         # check if there are kits under 12 moons with this cat and also add them to the clan
         children = self.get_children()
@@ -2515,8 +2516,16 @@ class Cat:
 
         if (
             (not self.is_ill() and not self.is_injured() and not self.is_disabled())
-            or (self.dead and not self.is_disabled())
-            or self.status.is_outsider
+            or (
+                (
+                    self.dead
+                    or (
+                        self.status.is_outsider
+                        and not self.status.alive_in_your_cat_group
+                    )
+                )
+                and not self.is_disabled()
+            )
         ):
             if os.path.exists(condition_file_path):
                 os.remove(condition_file_path)
@@ -2677,12 +2686,9 @@ class Cat:
             if (
                 switch_get_value(Switch.request_apprentice) and
                 self.moons == 6 and
+                game.clan.your_cat and
                 game.clan.your_cat.status.alive_in_player_clan and
-                game.clan.your_cat.status.rank in [
-                    CatRank.WARRIOR, CatRank.MEDICINE_CAT,
-                    CatRank.MEDIATOR, CatRank.QUEEN,
-                    CatRank.DEPUTY, CatRank.LEADER
-                    ]
+                self.is_valid_mentor(game.clan.your_cat)
                 ):
                 new_mentor = game.clan.your_cat
             else:
@@ -4129,7 +4135,7 @@ class Cat:
             and check_cat.status.alive_in_player_clan
             == self.status.alive_in_player_clan
             and not check_cat.faded
-            and check_cat.moons >= 0
+            and (check_cat.moons >= 0 or check_cat is self)
         ]
         if game.clan.demon in sorted_specific_list:
             sorted_specific_list.remove(game.clan.demon)
@@ -4145,6 +4151,18 @@ class Cat:
                 check_cat
                 for check_cat in sorted_specific_list
                 if check_cat.status.group_ID == self.status.group_ID
+            ]
+
+        filter_near = (
+            not self.dead and (self.status.is_outsider or self.status.is_other_clancat)
+        ) or self.status.group == CatGroup.UNKNOWN_RESIDENCE
+        if filter_near:
+            sorted_specific_list = [
+                check_cat
+                for check_cat in sorted_specific_list
+                if check_cat is self
+                or check_cat.status.is_near(CatGroup.PLAYER_CLAN_ID)
+                or check_cat.status.alive_in_your_cat_group
             ]
 
         if filter_func is not None:

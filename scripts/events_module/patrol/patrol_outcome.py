@@ -165,15 +165,47 @@ class PatrolOutcome:
         self.accessory = accessory if accessory is not None else []
 
     @staticmethod
+    def has_allowed_outcome(
+        possible_outcomes: List["PatrolOutcome"], patrol: "Patrol"
+    ) -> bool:
+        """LG: checks if any of the outcomes are possible"""
+        # most patrols have an outcome that suits everyone
+        if any(
+            not (
+                outcome._needs_stat_cat()
+                or outcome.relationship_constraints
+                or outcome.min_max_status
+            )
+            for outcome in possible_outcomes
+        ):
+            return True
+        return bool(PatrolOutcome._get_allowed_outcomes(possible_outcomes, patrol))
+
+    @staticmethod
     def prepare_allowed_outcomes(
         possible_outcomes: List["PatrolOutcome"], patrol: "Patrol"
     ) -> List["PatrolOutcome"]:
         """Takes a list of patrol outcomes, and returns those which are possible"""
+        allowed_outcomes = PatrolOutcome._get_allowed_outcomes(
+            possible_outcomes, patrol
+        )
 
+        # something's wrong
+        if not allowed_outcomes:
+            raise Exception(
+                f"{patrol.patrol_event.patrol_id} somehow has no possible outcomes! Ensure at least one unconstrained outcome is present."
+            )
+
+        return allowed_outcomes
+
+    @staticmethod
+    def _get_allowed_outcomes(
+        possible_outcomes: List["PatrolOutcome"], patrol: "Patrol"
+    ) -> List["PatrolOutcome"]:
         # Determine which outcomes are possible
         allowed_outcomes = []
         for outcome in possible_outcomes:
-            if outcome.stat_skill or outcome.stat_trait:
+            if outcome._needs_stat_cat():
                 outcome._get_stat_cat(patrol)
                 if not isinstance(outcome.stat_cat, Cat):
                     continue
@@ -203,13 +235,6 @@ class PatrolOutcome:
                 continue
 
             allowed_outcomes.append(outcome)
-
-        # If there are somehow no possible outcomes, add a single default
-        # outcome. Patrols should be written so this never has to occur
-        if not allowed_outcomes:
-            raise Exception(
-                f"{patrol.patrol_event.patrol_id} somehow has no possible outcomes! Ensure at least one unconstrained outcome is present."
-            )
 
         return allowed_outcomes
 
@@ -410,6 +435,10 @@ class PatrolOutcome:
             return True
         if "y_c" in allowed_specific and kitty == game.clan.your_cat:
             return True
+        # LG: r_c:0, r_c:1...
+        for i, lifegen_cat in enumerate(patrol.patrol_event.chosen_lifegen_cats):
+            if f"r_c:{i}" in allowed_specific and kitty == lifegen_cat:
+                return True
         if (
             "app1" in allowed_specific
             and len(patrol.patrol_apprentices) >= 1
@@ -424,6 +453,44 @@ class PatrolOutcome:
             return True
 
         return False
+
+    def _needs_stat_cat(self) -> bool:
+        return bool(
+            self.stat_skill
+            or self.stat_trait
+            # LG
+            or self.stat_cluster
+            or self.stat_faith
+            or self.stat_residence
+        )
+
+    def _fits_lifegen_stats(self, kitty: Cat) -> bool:
+        """LG: checks the cat's personality cluster, faith and residence"""
+        if self.stat_cluster and not any(
+            cluster in self.stat_cluster
+            for cluster in get_cluster(kitty.personality.trait)
+        ):
+            return False
+
+        if self.stat_faith:
+            if len(self.stat_faith) != 2:
+                print("Misformatted stat_faith")
+            elif not self.stat_faith[0] <= kitty.faith <= self.stat_faith[1]:
+                return False
+
+        if self.stat_residence:
+            if not kitty.dead:
+                residence = "living"
+            elif kitty.status.group == CatGroup.DARK_FOREST:
+                residence = "df"
+            elif kitty.status.group == CatGroup.UNKNOWN_RESIDENCE:
+                residence = "ur"
+            else:
+                residence = "sc"
+            if residence not in self.stat_residence:
+                return False
+
+        return True
 
     def _get_stat_cat(self, patrol: "Patrol"):
         """Sets the stat cat. Returns true if a stat cat was found, and False if a stat cat was not found"""
@@ -456,9 +523,7 @@ class PatrolOutcome:
         else:
             # this is lifegen stuff to add random abbrevs to the list for stat cat possibilities
             # so its not just cats in the patrol
-            patrolcats = patrol.patrol_cats
-            for kitty in patrol.lifegen_cat_constraints.items():
-                patrolcats.append(kitty[1])
+            patrolcats = patrol.patrol_cats + patrol.patrol_event.chosen_lifegen_cats
 
         possible_stat_cats = []
         # for kitty in patrol.patrol_cats: # clangen
@@ -490,54 +555,18 @@ class PatrolOutcome:
 
         print("POSSIBLE STAT CATS", [str(i.name) for i in possible_stat_cats])
 
-        actual_stat_cats = []
-        for kitty in possible_stat_cats:
+        actual_stat_cats = [
+            kitty
+            for kitty in possible_stat_cats
             if event_for_cat(
                 {
                     "skill": self.stat_skill,
                     "trait": self.stat_trait,
                 },
                 kitty,
-            ):
-                actual_stat_cats.append(kitty)
-
-            # LG
-            # Cluster
-            cluster1, cluster2 = get_cluster(kitty.personality.trait)
-            if cluster1 in self.stat_cluster:
-                actual_stat_cats.append(kitty)
-            if cluster2 and cluster2 in self.stat_cluster:
-                actual_stat_cats.append(kitty)
-
-            # Faith
-            if self.stat_faith:
-                if len(self.stat_faith) != 2:
-                    print("Misformatted stat_faith")
-                else:
-                    faith_fail = False
-                    if kitty.faith < self.stat_faith[0]:
-                        faith_fail = True
-                    if kitty.faith > self.stat_faith[1]:
-                        faith_fail = True
-                    if not faith_fail:
-                        actual_stat_cats.append(kitty)
-
-            # Residence
-            if self.stat_residence:
-                if kitty.dead:
-                    if kitty.status.group == CatGroup.DARK_FOREST:
-                        if "df" in self.stat_residence:
-                            actual_stat_cats.append(kitty)
-                    elif kitty.status.group == CatGroup.UNKNOWN_RESIDENCE:
-                        if "ur" in self.stat_residence:
-                            actual_stat_cats.append(kitty)
-                    else:
-                        if "sc" in self.stat_residence:
-                            actual_stat_cats.append(kitty)
-                else:
-                    if "living" in self.stat_residence:
-                        actual_stat_cats.append(kitty)
-                # ---
+            )
+            and self._fits_lifegen_stats(kitty)
+        ]
 
         if actual_stat_cats:
             self.stat_cat = choice(actual_stat_cats)
@@ -553,7 +582,7 @@ class PatrolOutcome:
         """Return outcome art, if not None. Return's None if there is no outcome art, or if outcome art can't be found."""
         root_dir = "resources/images/patrol_art/"
 
-        if game_setting_get("gore") and self.outcome_art_clean:
+        if not game_setting_get("gore") and self.outcome_art_clean:
             file_name = self.outcome_art_clean
         else:
             file_name = self.outcome_art
@@ -1157,7 +1186,9 @@ class PatrolOutcome:
                     )
             del type_list, string
 
-            cat.pelt.inventory = []
+            # LG
+            for cat in patrol.new_cats[-1]:
+                cat.pelt.inventory = []
             
         # Check to see if any young litters joined with alive parents.
         # If so, see if recovering from birth condition is needed

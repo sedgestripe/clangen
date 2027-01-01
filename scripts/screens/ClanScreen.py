@@ -13,7 +13,7 @@ from scripts.game_structure import game
 from ..ui.elements.sprite_button import UISpriteButton
 from ..ui.elements.image_button import UIImageButton
 from ..ui.elements.surface_image_button import UISurfaceImageButton
-from ..ui.scale import ui_scale, ui_scale_dimensions, ui_scale_value
+from ..ui.scale import ui_scale, ui_scale_dimensions
 from .Screens import Screens
 from .enums import GameScreen
 from ..clan_package.settings import get_clan_setting
@@ -147,21 +147,11 @@ class ClanScreen(Screens):
                     )
                 except ValueError:
                     print("LG PRINT: ValueError:", x.placement, "is out of bounds.")
-                    x_diff = ui_scale_value(
-                        50 + (x.placement[0] if x.placement[0] < 0 else 0)
-                    )
-                    y_diff = ui_scale_value(
-                        50 + (x.placement[1] if x.placement[1] < 0 else 0)
-                    )
-                    avg_layer = self.game_bgs[self.active_bg].subsurface(
-                        ui_scale(
-                            pygame.Rect(
-                                (
-                                    x.placement[0] if x.placement[0] > 0 else 0,
-                                    x.placement[1] if x.placement[1] > 0 else 0,
-                                ),
-                                (x_diff, y_diff),
-                            )
+                    # only use the part of the background that's on screen
+                    background = self.game_bgs[self.active_bg]
+                    avg_layer = background.subsurface(
+                        ui_scale(pygame.Rect(tuple(x.placement), (50, 50))).clip(
+                            background.get_rect()
                         )
                     )
                     blend_layer = pygame.Surface(ui_scale_dimensions((50, 50)))

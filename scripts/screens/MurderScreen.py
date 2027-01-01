@@ -17,7 +17,7 @@ from scripts.ui.scale import ui_scale, ui_scale_dimensions
 from ..events_module.text_adjust import pronoun_repl, process_text
 
 
-from scripts.cat.cats import Cat, INJURIES
+from scripts.cat.cats import Cat, ILLNESSES, INJURIES
 from scripts.game_structure import image_cache
 from ..ui.elements.image_button import UIImageButton
 from ..ui.elements.surface_image_button import UISurfaceImageButton
@@ -1279,13 +1279,13 @@ class MurderScreen(Screens):
         if self.method == "attack":
             if you.joined_df:
                 chance -= 35
-            if ("steps lightly" or "mossball hunter" or "avid play-fighter") in your_skills:
+            if any(skill in ("steps lightly", "moss ball hunter", "avid play-fighter") for skill in your_skills):
                 chance -= 3
-            if ("graceful" or "good hunter" or "good fighter") in your_skills:
+            if any(skill in ("graceful", "good hunter", "good fighter") for skill in your_skills):
                 chance -= 7
-            if ("elegant" or "great hunter" or "formidable fighter") in your_skills:
+            if any(skill in ("elegant", "great hunter", "formidable fighter") for skill in your_skills):
                 chance -= 11
-            if ("radiates elegance" or "renowned hunter" or "unusually strong fighter") in your_skills:
+            if any(skill in ("radiates elegance", "renowned hunter", "unusually strong fighter") for skill in your_skills):
                 chance -= 15
             if you.status.rank == CatRank.WARRIOR and you_healthy:
                 chance -= 23
@@ -1342,7 +1342,7 @@ class MurderScreen(Screens):
 
         if self.method == "predator":
 
-            pred_skills_lvl_1 = ["other-cat-ly whisperer", "mossball hunter"]
+            pred_skills_lvl_1 = ["other-cat-ly whisperer", "moss ball hunter"]
             pred_skills_lvl_2 = ["dog-whisperer", "good hunter"]
             pred_skills_lvl_3 = ["multilingual", "great hunter"]
             pred_skills_lvl_4 = ["listener of all voices", "renowned hunter"]
@@ -1511,20 +1511,17 @@ class MurderScreen(Screens):
 
             if "relationship" in murder_dict and murder_dict["relationship"]:
                 if "mates" in murder_dict["relationship"]:
-                    if cat_to_murder not in you.mate:
+                    if cat_to_murder.ID not in you.mate:
                         continue
                 if "siblings" in murder_dict["relationship"]:
                     if cat_to_murder.ID not in you.inheritance.get_siblings():
                         continue
 
                 if "your_parent" in murder_dict["relationship"]:
-                    if you.parent1:
-                        if cat_to_murder.ID != you.parent1:
-                            continue
-                    if you.parent2:
-                        if cat_to_murder.ID != you.parent2:
-                            continue
-                    if cat_to_murder.ID not in you.inheritance.get_adoptive_parents():
+                    if (
+                        cat_to_murder.ID not in (you.parent1, you.parent2) and
+                        cat_to_murder.ID not in you.inheritance.get_adoptive_parents()
+                        ):
                         continue
 
                 if "your_kit" in murder_dict["relationship"]:
@@ -1612,6 +1609,12 @@ class MurderScreen(Screens):
                 if death:
                     continue
 
+            # there's no leader to name
+            if not game.clan.leader and any(
+                "l_n" in text for text in murder_dict.get("texts", [])
+            ):
+                continue
+
             possible_keys.append(key)
             
             murder_events.update({key: murder_dict})
@@ -1636,28 +1639,32 @@ class MurderScreen(Screens):
                 print("Blank murder text for", chosen_event[0])
                 return
             
-        if injury:
-            if "tags" in chosen_event[1] and chosen_event[1]["tags"]:
-                if injury:
-                    for t in chosen_event[1]["tags"]:
-                        if any(t in chosen_event[1] for t in INJURIES):
-                            if t in INJURIES:
-                                you.get_injured(t)
-                        else:
-                            you.get_injured(owie)
+        if injury and chosen_event[1].get("tags"):
+            # use the injuries that the text mentions, if there are any
+            event_injuries = [
+                t for t in chosen_event[1]["tags"] if t in INJURIES or t in ILLNESSES
+            ]
+            for name in event_injuries or [owie]:
+                if name in INJURIES:
+                    you.get_injured(name)
+                else:
+                    you.get_ill(name)
 
         ceremony_txt = choice(ceremony_txt)
 
-        other_clan = choice(game.clan.all_other_clans)
-        ceremony_txt = ceremony_txt.replace("o_c_n", str(other_clan.name) + "Clan")
-        ceremony_txt = ceremony_txt.replace('c_n', game.clan.name)
+        if game.clan.all_other_clans:
+            other_clan_name = str(choice(game.clan.all_other_clans).name) + "Clan"
+        else:
+            other_clan_name = "another Clan"
+        ceremony_txt = ceremony_txt.replace("o_c_n", other_clan_name)
+        ceremony_txt = ceremony_txt.replace('c_n', game.clan.displayname + "Clan")
     
         medcats = []
         for cat in Cat.all_cats_list:
             if (
                 cat.status.rank == CatRank.MEDICINE_CAT and
                 cat.status.alive_in_player_clan and
-                cat.status.rank != you.status.rank
+                cat.ID not in (you.ID, cat_to_murder.ID)
                 ):
                 medcats.append(cat)
 
@@ -1666,9 +1673,9 @@ class MurderScreen(Screens):
             if (
                 cat.status.rank == CatRank.WARRIOR and
                 cat.status.alive_in_player_clan and
-                cat.status.rank != you.status.rank
+                cat.ID not in (you.ID, cat_to_murder.ID)
                 ):
-                medcats.append(cat)
+                warriors.append(cat)
 
         if len(medcats) > 0:
             random_medcat = choice(medcats)
@@ -1686,10 +1693,12 @@ class MurderScreen(Screens):
 
         replace_dict = {
             "v_c": (str(self.cat_to_murder.name), choice(self.cat_to_murder.pronouns)),
-            "l_n": (str(game.clan.leader.name), choice(game.clan.leader.pronouns)),
             "y_c": (str(game.clan.your_cat.name), choice(game.clan.your_cat.pronouns)),
             "r_m": (str(random_medcat.name), random_medcat_prns)
         }
+
+        if game.clan.leader:
+            replace_dict["l_n"] = (str(game.clan.leader.name), choice(game.clan.leader.pronouns))
 
         if accomplice:
             replace_dict.update({"a_n": (str(accomplice.name), choice(accomplice.pronouns))})
@@ -1713,12 +1722,12 @@ class MurderScreen(Screens):
             )
 
         discover_chance = self.get_discover_chance(cat_to_murder, accomplice, accompliced)
-        discovery_num = randint(1,10)
+        discovery_num = randint(1,100)
 
-        if not all_leader_lives:
+        if cat_to_murder.status.rank == CatRank.LEADER and not all_leader_lives:
             game.clan.leader_lives -= 1
-            if discover_chance < 7:
-                discover_chance = randint(7,9)
+            if discover_chance < 70:
+                discover_chance = randint(70,90)
         # if u kill the leader n they wake up like an hour later Yeah ur probably gonna get caught
         cat_to_murder.die()
         # discover_chance = 3
@@ -1762,7 +1771,7 @@ class MurderScreen(Screens):
 
                 youguiltchance = randint(1,4)
                 if youguiltchance == 1:
-                    accomplice.get_injured("guilt")
+                    you.get_injured("guilt")
 
             else:
                 if game.clan.your_cat.dead:
@@ -1778,6 +1787,10 @@ class MurderScreen(Screens):
                 cat_to_murder.history.add_death(f"{you.name} murdered this cat.")
             self.choose_discover_punishment(you, cat_to_murder, accomplice, accompliced)
         else:
+            # an unsolved murder becomes the Clan's dialogue focus
+            game.clan.focus = "unknown_murder"
+            game.clan.focus_moons = 0
+            game.clan.focus_cat = cat_to_murder
             if accomplice:
                 if accompliced:
                     cat_to_murder.history.add_death(f"{you.name} and {accomplice.name} murdered this cat.")
@@ -1802,7 +1815,7 @@ class MurderScreen(Screens):
 
                         youguiltchance = randint(1,6)
                         if youguiltchance == 1:
-                            accomplice.get_injured("guilt")
+                            you.get_injured("guilt")
 
                 else:
                     cat_to_murder.history.add_death(f"{you.name} murdered this cat.")
@@ -1875,8 +1888,21 @@ class MurderScreen(Screens):
         # (1 = you, 2 = accomplice, 3 = both)
         if punishment_chance in (1, 3):
             you.status.shun_from_group()
+            demote_text = you.shunned_demotion() if not you.dead else ""
+            if demote_text:
+                game.cur_events_list.insert(
+                    3, Single_Event(demote_text, ["alert", "birth_death"], [you.ID])
+                )
         if punishment_chance in (2, 3) and accomplice:
             accomplice.status.shun_from_group()
+            demote_text = accomplice.shunned_demotion() if not accomplice.dead else ""
+            if demote_text:
+                game.cur_events_list.insert(
+                    3,
+                    Single_Event(
+                        demote_text, ["alert", "birth_death"], [accomplice.ID]
+                    ),
+                )
 
         if punishment_chance == 1:
             if accomplice and not accompliced:
@@ -2373,7 +2399,7 @@ class MurderScreen(Screens):
                 chance -= 7
             if "den builder" in their_skills:
                 chance -= 11
-            if "campkeeper" in their_skills:
+            if "camp keeper" in their_skills:
                 chance -= 15
 
         if cat_to_murder.status.rank in [
@@ -2408,13 +2434,13 @@ class MurderScreen(Screens):
             if you.joined_df:
                 chance += 15
 
-            if ("steps lightly" or "mossball hunter" or "avid play-fighter") in your_skills:
+            if any(skill in ("steps lightly", "moss ball hunter", "avid play-fighter") for skill in your_skills):
                 chance += 3
-            if ("graceful" or "good hunter" or "good fighter") in your_skills:
+            if any(skill in ("graceful", "good hunter", "good fighter") for skill in your_skills):
                 chance += 7
-            if ("elegant" or "great hunter" or "formidable fighter") in your_skills:
+            if any(skill in ("elegant", "great hunter", "formidable fighter") for skill in your_skills):
                 chance += 11
-            if ("radiates elegance" or "renowned hunter" or "unusually strong fighter") in your_skills:
+            if any(skill in ("radiates elegance", "renowned hunter", "unusually strong fighter") for skill in your_skills):
                 chance += 15
 
             if you.status.rank == CatRank.WARRIOR:

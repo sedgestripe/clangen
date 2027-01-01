@@ -285,12 +285,12 @@ class QueenScreen(Screens):
         elif queen.experience_level == "master":
             chance = 90
 
-        if queen.ID in kit.relationships:
+        if kit.ID in queen.relationships:
             rel1 = queen.relationships[kit.ID]
         else:
             rel1 = queen.create_one_relationship(kit)
 
-        if kit.ID in queen.relationships:
+        if queen.ID in kit.relationships:
             rel2 = kit.relationships[queen.ID]
         else:
             rel2 = kit.create_one_relationship(queen)

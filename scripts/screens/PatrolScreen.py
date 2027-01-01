@@ -414,14 +414,20 @@ class PatrolScreen(Screens):
             self.open_choose_cats_screen()
 
     def display_change_save(self) -> Dict:
-        if self.start_patrol_thread is not None and self.start_patrol_thread.is_alive():
-            self.start_patrol_thread.join()
-
-        if (
-            self.proceed_patrol_thread is not None
-            and self.proceed_patrol_thread.is_alive()
+        # LG: if the patrol is still loading, finish it now so that we come back to its next stage
+        for thread, next_stage in (
+            (self.start_patrol_thread, "patrol_events"),
+            (self.proceed_patrol_thread, "patrol_complete"),
         ):
-            self.proceed_patrol_thread.join()
+            if thread is None or not (
+                thread.is_alive() or self.work_done.get(thread.name)
+            ):
+                continue
+            thread.join()
+            self.work_done.pop(thread.name, None)
+            if window := self.loading_window.pop(thread.name, None):
+                window.kill()
+            self.patrol_stage = next_stage
 
         variable_dict = super().display_change_save()
 
@@ -1006,6 +1012,14 @@ class PatrolScreen(Screens):
 
         if self.display_text is None:
             # No patrol events were found.
+            self.patrol_stage = "choose_cats"
+            # LG: the cats never left, so they can still be picked for another patrol
+            category = switch_get_value(Switch.patrol_category)
+            for cat in self.current_patrol:
+                if category == "clangen" and cat.ID in game.patrolled:
+                    game.patrolled.remove(cat.ID)
+                elif category == "date" and cat.ID in game.dated_cats:
+                    game.dated_cats.remove(cat.ID)
             self.change_screen(GameScreen.CAMP)
             return
 
@@ -1566,12 +1580,14 @@ class PatrolScreen(Screens):
             )
 
             # Show Cat's Mate, if they have one
+            self.mate = None
             if len(self.selected_cat.mate) > 0:
                 if self.selected_mate_index > len(self.selected_cat.mate) - 1:
                     self.selected_mate_index = 0
                 self.mate = Cat.fetch_cat(
                     self.selected_cat.mate[self.selected_mate_index]
                 )
+            if self.mate:
                 self.elements["mate_frame"] = pygame_gui.elements.UIImage(
                     ui_scale(pygame.Rect((140, 190), (166, 170))), self.mate_frame
                 )

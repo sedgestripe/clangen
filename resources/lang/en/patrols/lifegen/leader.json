@@ -195,7 +195,7 @@
         ],
         "fail_outcomes": [
             {
-                "text": "Despite your intervention, the warriors continue to argue. Frustration overtakes you, but r_c:2 steps in to assist. With {PRONOUN/r_c:2/poss} help the situation dissolves finally but not thanks to you. Your Clanmates whisper behind your back. r_c:2 d_n simply knows r_c:0 and r_c:1 better?",
+                "text": "Despite your intervention, the warriors continue to argue. Frustration overtakes you, but r_c:2 steps in to assist. With {PRONOUN/r_c:2/poss} help the situation dissolves finally but not thanks to you. Your Clanmates whisper behind your back. Maybe r_c:2 simply knows r_c:0 and r_c:1 better?",
                 "exp": 0,
                 "frequency": 4
             }
@@ -872,7 +872,7 @@
                 "frequency": 4
             },
             {
-                "text": "Being away from the camp for so long by yourself is slowly building your nerves, and you decide you can definitely leave patrolling the territory to your perfectly capable warriors. You grab a beautiful flower on your way. Maybe d_n would like this one...",
+                "text": "Being away from the camp for so long by yourself is slowly building your nerves, and you decide you can definitely leave patrolling the territory to your perfectly capable warriors. You grab a beautiful flower on your way. Maybe dep_name would like this one...",
                 "exp": 5,
                 "frequency": 4,
                 "accessory": [

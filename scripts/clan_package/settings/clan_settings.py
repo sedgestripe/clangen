@@ -12,6 +12,9 @@ from ...game_structure.constants import DISPLAY_SETTINGS
 def load_clan_settings():
     reset_loaded_clan_settings()
 
+    if not switch_get_value(Switch.clan_list):
+        return
+
     if os.path.exists(
         get_save_dir() + f"/{switch_get_value(Switch.clan_list)[0]}/clan_settings.json"
     ):

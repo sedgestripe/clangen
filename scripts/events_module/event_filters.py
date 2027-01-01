@@ -132,7 +132,7 @@ def event_for_tags(
         return True
 
     # some events are mode specific
-    mode = game.clan.game_mode
+    mode = game.clan.game_mode.replace(" ", "_")
     possible_modes = ["classic", "expanded", "cruel_season"]
     for _poss in possible_modes:
         if _poss in tags and mode != _poss:
@@ -698,7 +698,7 @@ def _get_cats_with_rel_status(
     cat_list: list, cat, rel_status_list: list
 ) -> tuple[list, list]:
     is_exclusionary = _check_for_exclusionary_value(rel_status_list)
-    rel_status_list = [x.replace("-", " ") for x in rel_status_list]
+    rel_status_list = [x.replace("-", "") for x in rel_status_list]
 
     if "siblings" in rel_status_list:
         if is_exclusionary:

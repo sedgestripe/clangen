@@ -125,6 +125,8 @@ class ProfileScreen(Screens):
         self.not_fav_tab = None
         self.fav_tab = None
         self.edit_text = None
+        self.notes_entry = None
+        self.display_notes = None
         self.sub_tab_4 = None
         self.sub_tab_3 = None
         self.sub_tab_2 = None
@@ -614,14 +616,7 @@ class ProfileScreen(Screens):
         # History Tab
         elif self.open_tab == "history":
             if event.ui_element == self.sub_tab_1:
-                if self.open_sub_tab == "user notes":
-                    self.notes_entry.kill()
-                    self.display_notes.kill()
-                    if self.edit_text:
-                        self.edit_text.kill()
-                    if self.save_text:
-                        self.save_text.kill()
-                    self.help_button.kill()
+                # the notes are closed with the rest of the tab
                 self.open_sub_tab = "life events"
                 self.toggle_history_sub_tab()
             elif event.ui_element == self.sub_tab_2:
@@ -819,7 +814,7 @@ class ProfileScreen(Screens):
 
         # LG: accessories
         if get_clan_setting('all accessories'):
-            self.cat_inventory = game.clan.load_accessories()
+            self.cat_inventory = game.clan.load_accessories(self.the_cat)
         else:
             if game_setting_get("lifegen_sprite_changes"):
                 self.cat_inventory = [
@@ -2010,7 +2005,8 @@ class ProfileScreen(Screens):
                 for clan in game.clan.all_other_clans
                 if clan.group_ID == self.the_cat.status.get_last_living_group()
             ]
-            bs_blurb = i18n.t("cat.backstories.other_clan_cat", clan=clan[0])
+            if clan:
+                bs_blurb = i18n.t("cat.backstories.other_clan_cat", clan=clan[0])
         if bs_blurb is not None:
             adjust_text = str(bs_blurb).replace("This cat", str(self.the_cat.name))
             if self.the_cat.dead:
@@ -3554,21 +3550,19 @@ class ProfileScreen(Screens):
             self.sub_tab_4.kill()
             self.fav_tab.kill()
             self.not_fav_tab.kill()
-            if self.open_sub_tab == "user notes":
-                if self.edit_text:
-                    self.edit_text.kill()
-                if self.save_text:
-                    self.save_text.kill()
-                if self.notes_entry:
-                    self.notes_entry.kill()
-                if self.display_notes:
-                    self.display_notes.kill()
-                self.help_button.kill()
-            elif self.open_sub_tab == "life events":
-                if self.history_text_box:
-                    self.history_text_box.kill()
-                self.show_moons.kill()
-                self.no_moons.kill()
+            # either sub tab can be left over from before the switch
+            for element in (
+                self.edit_text,
+                self.save_text,
+                self.notes_entry,
+                self.display_notes,
+                self.help_button,
+                self.history_text_box,
+                self.show_moons,
+                self.no_moons,
+            ):
+                if element is not None:
+                    element.kill()
         elif self.open_tab == "accessories":
             self.backstory_background.kill()
             for i in self.cat_list_buttons:

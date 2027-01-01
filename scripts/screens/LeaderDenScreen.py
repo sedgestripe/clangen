@@ -126,11 +126,11 @@ class LeaderDenScreen(Screens):
         """
         super().screen_switches()
         # just making sure these are set up ahead of time
-        if get_clan_setting("lead_den_clan_interaction") is None:
+        if get_clan_setting("lead_den_interaction") is None:
             set_clan_setting("lead_den_interaction", False)
         if get_clan_setting("lead_den_clan_event") is None:
             set_clan_setting("lead_den_clan_event", {})
-        if get_clan_setting("lead_den_clan_event") is None:
+        if get_clan_setting("lead_den_outsider_event") is None:
             set_clan_setting("lead_den_outsider_event", {})
 
         # no menu header allowed

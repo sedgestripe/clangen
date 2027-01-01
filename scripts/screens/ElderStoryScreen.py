@@ -63,6 +63,12 @@ class ElderStoryScreen(Screens):
     def handle_event(self, event):
 
         if event.type == pygame_gui.UI_BUTTON_START_PRESS:
+            # the selected slot can be left on a cat who's since been removed
+            if self.cat_selection is not None and self.cat_selection >= len(
+                self.selected_cats
+            ):
+                self.cat_selection = None
+
             if event.ui_element == self.back_button:
                 self.stage = "cats"
                 self.selected_cats = []
@@ -128,6 +134,8 @@ class ElderStoryScreen(Screens):
                         self.selected_cats.append(new_cat)
                     except:
                         print("No random cats available.")
+                        break
+                self.cat_selection = None
                 self.update_selected_cats()
                 self.update_elder_info()
             elif event.ui_element == self.elements["randomise_cat"]:
@@ -136,6 +144,7 @@ class ElderStoryScreen(Screens):
                         new_cat = self.random_cat()
                     except:
                         print("No random cats available.")
+                        return
                     self.selected_cats[self.cat_selection] = new_cat
                     self.update_selected_cats()
             elif event.ui_element == self.elements["remove_cat"]:
@@ -160,15 +169,13 @@ class ElderStoryScreen(Screens):
                             self.cat_selection = None
                 else:
                     if self.cat_selection is not None:
-                        print(self.selected_cats)
-                        print(self.cat_selection)
                         self.selected_cats[self.cat_selection] = cat_object
                     else:
                         if len(self.selected_cats) < 5:
                             self.selected_cats.append(cat_object)
                             # self.cat_selection = self.selected_cats.index(cat_object)
-                if self.cat_selection is not None and self.cat_selection > len(self.selected_cats):
-                    self.cat_selection = len(self.selected_cats) if len(self.selected_cats) > 0 else None
+                if self.cat_selection is not None and self.cat_selection >= len(self.selected_cats):
+                    self.cat_selection = len(self.selected_cats) - 1 if self.selected_cats else None
 
                 self.update_selected_cats()
             for item in self.selected_cat_sprite_buttons:
@@ -461,12 +468,13 @@ class ElderStoryScreen(Screens):
         self.update_elder_info()
 
     def random_cat(self):
+        elder_id = self.get_selected_elder_id()
         try:
             random_list = [
                 i for i in Cat.all_cats_list if (
                     i not in self.selected_cats and
                     i.status.alive_in_player_clan and
-                    (i.ID != self.elders[self.selected_elder].ID) and
+                    (i.ID != elder_id) and
                     i.ID not in game.mediated and
                     i.ID not in game.told_story and 
                     i.moons > 0
@@ -477,7 +485,7 @@ class ElderStoryScreen(Screens):
                 i for i in Cat.all_cats_list if (
                     i not in self.selected_cats and
                     i.status.alive_in_player_clan and
-                    (i.ID != self.elders[self.selected_elder].ID)
+                    (i.ID != elder_id)
                     and i.moons > 0
                 )
             ]
@@ -592,11 +600,18 @@ class ElderStoryScreen(Screens):
         self.update_buttons()
         self.update_list_cats()
 
+    def get_selected_elder_id(self):
+        """Returns the selected elder's ID, or None if the Clan has no elders available"""
+        if self.selected_elder is None:
+            return None
+        return self.elders[self.selected_elder].ID
+
     def update_list_cats(self):
+        elder_id = self.get_selected_elder_id()
         self.all_cats_list = [
             i
             for i in Cat.all_cats_list
-            if (i.ID != self.elders[self.selected_elder].ID)
+            if (i.ID != elder_id)
             and i.status.alive_in_player_clan
             and i.moons > 0
             and i.ID not in game.told_story
@@ -905,7 +920,9 @@ class ElderStoryScreen(Screens):
                 self.df_story_button.enable()
                 self.ur_story_button.enable()
             
-            if self.selected_story:
+            if self.selected_story and not (
+                invalid_elder or no_cats or invalid_cats
+            ):
                 self.tell_story_button.enable()
             else:
                 self.tell_story_button.disable()

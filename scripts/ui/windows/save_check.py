@@ -1,3 +1,5 @@
+import threading
+
 import i18n
 import pygame
 import pygame_gui
@@ -11,6 +13,7 @@ from scripts.game_structure.game.switches import (
     switch_set_value,
 )
 from scripts.game_structure import game
+from scripts.game_structure.propagating_thread import PropagatingThread
 from scripts.game_structure.screen_settings import MANAGER
 from scripts.ui.elements.text_box_tweaked import UITextBoxTweaked
 from scripts.ui.elements.surface_image_button import UISurfaceImageButton
@@ -119,6 +122,9 @@ class SaveCheckWindow(GameWindow):
                     quit_game(savesettings=False, clearevents=False)
             elif event.ui_element == self.save_button:
                 if game.clan is not None:
+                    for thread in threading.enumerate():
+                        if isinstance(thread, PropagatingThread):
+                            thread.join()
                     self.save_button_saving_state.show()
                     self.save_button.disable()
                     save_cats(switch_get_value(Switch.clan_name), Cat, game)

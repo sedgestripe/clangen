@@ -107,11 +107,11 @@ class LeaveClanWindow(GameWindow):
                 "centerx": "centerx"
             },
         )
+        #lg: enabled once a group is picked
+        self.done_button.disable()
         if cat == game.clan.your_cat:
-            self.done_button.disable()
             self.error.show()
         else:
-            self.done_button.enable()
             self.error.hide()
 
     def process_event(self, event):
@@ -120,7 +120,7 @@ class LeaveClanWindow(GameWindow):
                 # LG edits
                 if self.new_group_ID in (
                     CatGroup.ROGUE_GROUP_ID,
-                    CatGroup.LONER_GROUP,
+                    CatGroup.LONER_GROUP_ID,
                     CatGroup.HOUSEHOLD_ID
                     ):
                     # this cat is becoming a member of an outsider group
@@ -148,4 +148,6 @@ class LeaveClanWindow(GameWindow):
                         button.check()
                         self.chosen_social = CatSocial(name[0])
                         self.new_group_ID = name[1]
+                        if self.the_cat != game.clan.your_cat:
+                            self.done_button.enable()
         return super().process_event(event)

@@ -5,6 +5,7 @@ from scripts.cat.enums import CatGroup, CatRank, CatAge
 from scripts.cat.cats import Cat, BACKSTORIES
 from scripts.lifegen_utility import get_cluster
 from scripts.clan_package.settings import get_clan_setting
+from scripts.cat_relations.inheritance import Inheritance
 
 # pylint: disable=consider-using-dict-items
 
@@ -19,7 +20,8 @@ def choose_random_cats(
         your_cat: Cat=None,
         the_cat: Cat=None,
         cat_dict={},
-        key=""
+        key="",
+        fixed_cats: dict=None
         ):
     """
     Selects random cats for LG stuff!
@@ -29,11 +31,14 @@ def choose_random_cats(
     :param the_cat: Cat object for the talking cat. Outside of dialogue, this is None.
     :param cat_dict: Dict containing existing abbrevs and Cat objects as key-value pairs.
     :param key: Optional content key to pass for debugging.
+    :param fixed_cats: Optional dict of abbrevs that must be one specific cat.
 
     """
     possible_cats = Cat.all_cats_list.copy()
     chosen_cat_dict = {}
     abbrevs = []
+
+    possible_cats_dict = {}
 
     # try:
     if cats_block:
@@ -49,6 +54,10 @@ def choose_random_cats(
                 your_cat,
                 the_cat
                 )
+            if fixed_cats and abbrev in fixed_cats:
+                possible_cats_dict[abbrev] = [
+                    c for c in possible_cats_dict[abbrev] if c is fixed_cats[abbrev]
+                ]
             if not possible_cats_dict[abbrev]:
                 return {}
 
@@ -83,14 +92,25 @@ def _validate_cat(abbrev, cat_block, possible_cats, your_cat, the_cat):
 
     # filtering functions!
     for cat in possible_cats:
-        if not __filter_dead(cat_block[abbrev], cat):
+        is_focus_cat = cat is game.clan.focus_cat
+        if "focus_cat" in cat_block[abbrev]:
+            if bool(cat_block[abbrev]["focus_cat"]) != is_focus_cat:
+                continue
+        # the focus cat can be dead, as the victim of an unsolved murder is
+        dead_focus_cat = (
+            is_focus_cat and cat.dead and
+            cat_block[abbrev].get("focus_cat") and
+            "residence" not in cat_block[abbrev]
+        )
+
+        if not dead_focus_cat and not __filter_dead(cat_block[abbrev], cat):
             continue
         if not __filter_age(cat_block[abbrev], cat, the_cat if abbrev == "y_c" else your_cat):
             continue
         if not __filter_rank(cat_block[abbrev], cat):
             continue
 
-        if not __filter_group(cat_block[abbrev], cat, your_cat):
+        if not dead_focus_cat and not __filter_group(cat_block[abbrev], cat, your_cat):
             continue
         if not __filter_standing(cat_block[abbrev], cat, your_cat):
             continue
@@ -106,12 +126,6 @@ def _validate_cat(abbrev, cat_block, possible_cats, your_cat, the_cat):
 
         if not __filter_conditions(cat_block[abbrev], cat):
             continue
-
-        if "focus_cat" in cat_block[abbrev]:
-            if cat_block[abbrev]["focus_cat"] and cat.ID != game.clan.focus_cat:
-                continue
-            elif not cat_block[abbrev]["focus_cat"] and cat.ID == game.clan.focus_cat:
-                continue
 
         new_possible_cats.append(cat)
 
@@ -131,10 +145,9 @@ def _validate_cat(abbrev, cat_block, possible_cats, your_cat, the_cat):
 
 def __filter_dead(abbrev_block, cat):
     if "min_max_dead_moons" in abbrev_block:
-        if (
-            abbrev_block["min_max_dead_moons"][0] > cat.dead_for or
-            abbrev_block["min_max_dead_moons"][1] < cat.dead_for
-        ):
+        min_moons, max_moons = abbrev_block["min_max_dead_moons"]
+        # a max of -1 means there is no upper limit
+        if min_moons > cat.dead_for or (max_moons != -1 and max_moons < cat.dead_for):
             return False
     if "residence" in abbrev_block:
         if not cat.dead:
@@ -189,7 +202,8 @@ def __filter_group(abbrev_block, cat, your_cat):
         ):
             return False
     else:
-        if "residence" not in abbrev_block and cat.status.group != your_cat.status.group:
+        ref_group = CatGroup.PLAYER_CLAN if your_cat.dead else your_cat.status.group
+        if "residence" not in abbrev_block and cat.status.group != ref_group:
             return False
     return True
 
@@ -201,14 +215,17 @@ def __filter_standing(abbrev_block, cat, your_cat):
         return True
 
     standing_found = False
+    ref_group_id = (
+        CatGroup.PLAYER_CLAN_ID if your_cat.dead else your_cat.status.group_ID
+    )
     standing_dict = {
-        "member": cat.status.is_member(your_cat.status.group_ID),
-        "lost": cat.status.is_lost(your_cat.status.group_ID),
-        "exiled": cat.status.is_exiled(your_cat.status.group_ID),
-        "shunned": cat.status.is_shunned(your_cat.status.group_ID),
-        "daylight": cat.status.is_daylight_warrior(your_cat.status.group_ID),
+        "member": cat.status.is_member(ref_group_id),
+        "lost": cat.status.is_lost(ref_group_id),
+        "exiled": cat.status.is_exiled(ref_group_id),
+        "shunned": cat.status.is_shunned(ref_group_id),
+        "daylight": cat.status.is_daylight_warrior(ref_group_id),
         "forgiven": cat.status.is_forgiven(),
-        "near": cat.status.is_near(your_cat.status.group_ID),
+        "near": cat.status.is_near(ref_group_id),
         "outsider": cat.status.is_outsider
     }
     for tag in abbrev_block["standing"]:
@@ -275,27 +292,26 @@ def __filter_rank(abbrev_block, cat):
         f"-{cat.status.rank.replace(' ', '_')}" in abbrev_block["rank"]
         ):
         return False
-    elif (
-        "df_trainee" in abbrev_block["rank"]
+
+    # df_trainee/not_df_trainee/guide are extra requirements on top of any listed ranks
+    if "df_trainee" in abbrev_block["rank"] and not cat.joined_df:
+        return False
+    if "not_df_trainee" in abbrev_block["rank"] and cat.joined_df:
+        return False
+    if (
+        "guide" in abbrev_block["rank"] and
+        cat not in (game.clan.instructor, game.clan.demon)
         ):
-        if not cat.joined_df:
-            return False
-    elif (
-        "not_df_trainee" in abbrev_block["rank"]
-        ):
-        if cat.joined_df:
-            return False
-    elif (
-        "guide" in abbrev_block["rank"]
-        ):
-        if cat not in (game.clan.instructor, game.clan.demon):
-            return False
-    elif abbrev_block['rank'] and "any" not in abbrev_block["rank"]:
-        # "any" means no rank restriction (still subject to the not_/- exclusions above)
-        if (
-            cat.status.rank not in abbrev_block["rank"] and
-            cat.status.rank.replace(' ', '_') not in abbrev_block["rank"]
-            ):
+        return False
+
+    ranks = [
+        r for r in abbrev_block["rank"]
+        if r not in ("df_trainee", "not_df_trainee", "guide")
+        and not r.startswith(("not_", "-"))
+    ]
+    # "any" means no rank restriction (still subject to the not_/- exclusions above)
+    if ranks and "any" not in ranks:
+        if cat.status.rank not in ranks and cat.status.rank.replace(' ', '_') not in ranks:
             return False
     return True
 
@@ -534,9 +550,10 @@ def __filter_relationships(all_abbrevs, rel_block, dict_possible_cats, your_cat,
     Not a 'filter' in the same way the other filter functions are. More of a selection tool.
     """
     new_dict = {
-        "y_c": your_cat,
-        "t_c": the_cat
+        "y_c": your_cat
     }
+    if the_cat:
+        new_dict["t_c"] = the_cat
     for relationship in rel_block:
         for rel_tag in relationship["relationship"]:
 
@@ -584,16 +601,18 @@ def __filter_relationships(all_abbrevs, rel_block, dict_possible_cats, your_cat,
                             continue
                         if match_found:
                             continue
+                        if not from_cat:
+                            continue
                         for to_cat in to_cat_list:
                             if valid_rels == rels_to_check:
                                 continue
                             if match_found:
                                 continue
                             if not to_cat:
-                                print("to_cat in list is None! Report to Jay!")
-                                print(to_cat_list)
-                                print(rel_block)
                                 continue
+                            for rel_cat in (from_cat, to_cat):
+                                if not rel_cat.inheritance:
+                                    rel_cat.inheritance = Inheritance(rel_cat)
                             rel_valid = False
                             # this will check is the abbrev and cat are valid.
                             # ensures r_c's are never your_cat or the_cat and similar checks.
@@ -653,18 +672,18 @@ def __filter_relationships(all_abbrevs, rel_block, dict_possible_cats, your_cat,
                                 elif rel_tag == "dead/grieving":
                                     if "grief stricken" not in to_cat.illnesses:
                                         rel_valid = False
-                                    elif "grief cat" not in to_cat.illnesses["grief stricken"]:
+                                    elif "grief_cat" not in to_cat.illnesses["grief stricken"]:
                                         rel_valid = False
-                                    elif to_cat.illnesses["grief stricken"]["grief cat"] != from_cat.ID:
+                                    elif to_cat.illnesses["grief stricken"]["grief_cat"] != from_cat.ID:
                                         rel_valid = False
                                     else:
                                         rel_valid = True
                                 elif rel_tag == "grieving/dead":
                                     if "grief stricken" not in from_cat.illnesses:
                                         rel_valid = False
-                                    elif "grief cat" not in from_cat.illnesses["grief stricken"]:
+                                    elif "grief_cat" not in from_cat.illnesses["grief stricken"]:
                                         rel_valid = False
-                                    elif from_cat.illnesses["grief stricken"]["grief cat"] != to_cat.ID:
+                                    elif from_cat.illnesses["grief stricken"]["grief_cat"] != to_cat.ID:
                                         rel_valid = False
                                     else:
                                         rel_valid = True
@@ -696,8 +715,6 @@ def __filter_relationships(all_abbrevs, rel_block, dict_possible_cats, your_cat,
                                             if murder["victim"] == to_cat.ID:
                                                 rel_valid = True
                                                 break
-                                elif rel_tag == "non-related":
-                                    rel_valid = from_cat.ID in to_cat.get_relatives()
 
                                 elif rel_tag == "app/mentor":
                                     rel_valid = from_cat.ID in to_cat.apprentice
